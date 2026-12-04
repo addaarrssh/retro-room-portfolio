@@ -134,7 +134,7 @@ const APPS = [
     id: 'darkstore',
     label: 'Dark Store Blitz',
     title: 'Dark Store Blitz',
-    externalUrl: 'https://addaarrssh.me/darkstore',
+    externalUrl: 'https://darkstore.addaarrssh.me',
   },
   {
     id: 'codeconvey',

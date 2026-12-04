@@ -17,12 +17,12 @@
   "redirects": [
     {
       "source": "/darkstore",
-      "destination": "https://dark-store-blitz-v2.onrender.com/",
+      "destination": "https://darkstore.addaarrssh.me/",
       "permanent": false
     },
     {
       "source": "/dark-store",
-      "destination": "https://dark-store-blitz-v2.onrender.com/",
+      "destination": "https://darkstore.addaarrssh.me/",
       "permanent": false
     },
     {

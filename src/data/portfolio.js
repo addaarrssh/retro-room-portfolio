@@ -312,7 +312,7 @@ export const projects = [
     ],
     tech: ['Node.js', 'Server-Sent Events', 'CSS 3D', 'BFS route solver'],
     repo: 'https://github.com/addaarrssh/dark-store-blitz-v2',
-    demo: 'https://addaarrssh.me/darkstore',
+    demo: 'https://darkstore.addaarrssh.me',
     resumeBullets: [
       'Designed the contest and built the platform, then hosted and monitored it live, offline, for student teams playing on their phones.',
       'Teams stock 24 products on a 10×10 warehouse grid under cold-chain, chemical and weight rules, then plan picking routes for timed orders; a shortest-path solver scores every route against the best possible one.',
