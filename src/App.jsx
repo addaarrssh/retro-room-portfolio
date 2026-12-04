@@ -167,6 +167,8 @@ export default function App() {
       const el = e.target
       if (!el || el === document || !el.closest) return
       if (el.closest('[data-os-screen]')) return
+      // The plain page (Quick view, phones, no-WebGL) is meant to scroll.
+      if (el.closest('[data-flat-site]')) return
       if (el.scrollTop !== 0) el.scrollTop = 0
       if (el.scrollLeft !== 0) el.scrollLeft = 0
     }

@@ -67,7 +67,7 @@ export default function FlatSite({ reason }) {
   }
 
   return (
-    <div className="h-full w-full overflow-y-auto overflow-x-hidden bg-[#fbfbfd] font-sans text-neutral-900">
+    <div data-flat-site className="h-full w-full overflow-y-auto overflow-x-hidden bg-[#fbfbfd] font-sans text-neutral-900">
       <div className="mx-auto w-full max-w-[720px] px-6 pb-24 pt-14 sm:px-8">
         {/* ------------------------------------------------------- header */}
         <header>
