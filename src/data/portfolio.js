@@ -219,11 +219,11 @@ export const competitionsAndLeadership = {
       detail: 'Built PRAHARI (in-browser scam detector for English, Hindi and Hinglish) and EnergyShield AI (LP-based crude-supply disruption planner).',
     },
     {
-      title: 'XAVENIR 2026 (Finalist)',
+      title: 'XAVENIR 2026',
       detail: 'Hallucination detection without any pretrained models; hand-built text features reached 0.95 5-fold accuracy.',
     },
     {
-      title: 'MOVES 2026 (National Finalist)',
+      title: 'MOVES 2026',
       detail: "Strategy case on a bank's 2035 operating model; built the impact model behind every figure in the pitch.",
     },
     {
