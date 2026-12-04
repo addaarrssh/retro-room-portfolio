@@ -21,6 +21,26 @@ const report = (label) => (error, info) => {
   }
 }
 
+/* Count résumé downloads and clicks out to the live apps in Umami. One
+   capture-phase listener covers every link in the room, the desktop and the
+   quick view, so no component has to know analytics exists. */
+if (typeof document !== 'undefined') {
+  document.addEventListener(
+    'click',
+    (e) => {
+      const a = e.target?.closest?.('a[href]')
+      if (!a || !window.umami) return
+      const href = a.getAttribute('href') || ''
+      if (/\.pdf($|\?)/i.test(href)) {
+        window.umami.track('resume-download', { file: href.split('/').pop() })
+      } else if (/^https?:/i.test(href) && !href.includes(window.location.host)) {
+        window.umami.track('outbound-click', { url: href })
+      }
+    },
+    true,
+  )
+}
+
 createRoot(document.getElementById('root'), {
   onUncaughtError: report('REACT UNCAUGHT'),
   onCaughtError: report('REACT CAUGHT'),
