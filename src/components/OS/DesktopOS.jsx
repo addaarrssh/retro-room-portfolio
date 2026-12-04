@@ -127,9 +127,24 @@ const APPS = [
     web: true,
     externalUrl: 'https://v3.addaarrssh.me',
   },
+  /* The two live-event platforms. Separate apps on their own servers, so the
+     icons open them in a new tab rather than a window; the short links on
+     addaarrssh.me forward to wherever each app is hosted. */
+  {
+    id: 'darkstore',
+    label: 'Dark Store Blitz',
+    title: 'Dark Store Blitz',
+    externalUrl: 'https://addaarrssh.me/darkstore',
+  },
+  {
+    id: 'codeconvey',
+    label: 'Code & Convey',
+    title: 'Code & Convey 2026',
+    externalUrl: 'https://addaarrssh.me/code-and-convey',
+  },
 ]
 
-const DESKTOP_ICONS = ['showcase', 'resume', 'arcade', 'terminal', 'portfoliov3']
+const DESKTOP_ICONS = ['showcase', 'resume', 'darkstore', 'codeconvey', 'arcade', 'terminal', 'portfoliov3']
 
 /* Index in APPS where the Start menu's groove goes: the site's own pages
    (Showcase, Resume, Projects, About, Contact) above, the toys below. */

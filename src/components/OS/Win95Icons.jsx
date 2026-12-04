@@ -206,6 +206,51 @@ function PortfolioV3Icon({ size }) {
   )
 }
 
+/* ------------------------------------------------------------- dark store */
+/* A warehouse rack: two shelves of stock in a grey steel frame, the store
+   the contest is played in. */
+function DarkStoreIcon({ size }) {
+  return (
+    <Svg size={size}>
+      <rect x="3" y="3" width="26" height="26" fill={C.mid} stroke={C.black} strokeWidth="1" />
+      <rect x="3" y="3" width="25" height="1" fill={C.white} />
+      <rect x="3" y="3" width="1" height="25" fill={C.white} />
+      <rect x="5" y="5" width="22" height="22" fill={C.black} />
+      {/* Shelves. */}
+      <rect x="5" y="15" width="22" height="2" fill={C.dark} />
+      <rect x="5" y="25" width="22" height="2" fill={C.dark} />
+      {/* Stock: cartons, one cold-chain blue, one hazard yellow. */}
+      <rect x="7" y="9" width="6" height="6" fill="#c08040" stroke={C.maroon} strokeWidth="1" />
+      <rect x="14" y="11" width="5" height="4" fill={C.cyan} stroke={C.teal} strokeWidth="1" />
+      <rect x="20" y="8" width="5" height="7" fill="#c08040" stroke={C.maroon} strokeWidth="1" />
+      <rect x="7" y="20" width="5" height="5" fill={C.yellow} stroke={C.olive} strokeWidth="1" />
+      <rect x="13" y="19" width="7" height="6" fill="#c08040" stroke={C.maroon} strokeWidth="1" />
+      <rect x="21" y="21" width="4" height="4" fill={C.red} stroke={C.maroon} strokeWidth="1" />
+    </Svg>
+  )
+}
+
+/* ---------------------------------------------------------- code & convey */
+/* A leaderboard: three ranked bars under a gold first place, because the app
+   is a competition scorer. */
+function CodeConveyIcon({ size }) {
+  return (
+    <Svg size={size}>
+      <rect x="3" y="4" width="26" height="24" fill={C.white} stroke={C.black} strokeWidth="1" />
+      <rect x="4" y="5" width="24" height="4" fill={C.navy} />
+      <rect x="6" y="6" width="2" height="2" fill={C.white} />
+      <rect x="9" y="6" width="9" height="2" fill={C.white} />
+      {/* Ranked rows: rank chip and score bar. */}
+      <rect x="6" y="12" width="3" height="3" fill={C.yellow} stroke={C.olive} strokeWidth="1" />
+      <rect x="11" y="13" width="15" height="2" fill={C.green} />
+      <rect x="6" y="17" width="3" height="3" fill={C.light} stroke={C.dark} strokeWidth="1" />
+      <rect x="11" y="18" width="11" height="2" fill={C.teal} />
+      <rect x="6" y="22" width="3" height="3" fill="#c08040" stroke={C.maroon} strokeWidth="1" />
+      <rect x="11" y="23" width="8" height="2" fill={C.dark} />
+    </Svg>
+  )
+}
+
 const REGISTRY = {
   showcase: Showcase,
   resume: Resume,
@@ -216,6 +261,8 @@ const REGISTRY = {
   music: MusicDisc,
   terminal: TerminalIcon,
   portfoliov3: PortfolioV3Icon,
+  darkstore: DarkStoreIcon,
+  codeconvey: CodeConveyIcon,
 }
 
 export default function Win95Icon({ appId, size = 32 }) {
