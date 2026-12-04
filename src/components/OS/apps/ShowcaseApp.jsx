@@ -9,6 +9,7 @@ import {
   toolbelt,
   learningNow,
   competitionsAndLeadership,
+  resumes,
 } from '../../../data/portfolio'
 
 /* ==========================================================================
@@ -206,32 +207,14 @@ function ResumeStrip() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[13px]">
-          <a
-            href="/Adarsh_Sahu_Resume_DataScience.pdf"
-            download="Adarsh_Sahu_Resume_DataScience.pdf"
-            className="sc-link font-bold text-emerald-800"
-            title="Data Science, Machine Learning & Quantitative Modeling"
-          >
-            Data Science (Primary) &raquo;
-          </a>
-          <span className="opacity-40">•</span>
-          <a
-            href="/Adarsh_Sahu_Resume_Operations.pdf"
-            download="Adarsh_Sahu_Resume_Operations.pdf"
-            className="sc-link text-blue-800"
-            title="Operations Research, PPC & SCM Optimization"
-          >
-            Operations Research &raquo;
-          </a>
-          <span className="opacity-40">•</span>
-          <a
-            href="/Adarsh_Sahu_Resume_FMCG.pdf"
-            download="Adarsh_Sahu_Resume_FMCG.pdf"
-            className="sc-link text-amber-900"
-            title="FMCG Supply Chain, Fleet Logistics & Milk-Runs (TCPL)"
-          >
-            FMCG SCM &raquo;
-          </a>
+          {resumes.map((r, i) => (
+            <span key={r.id} className="flex items-center gap-3">
+              {i > 0 && <span className="opacity-40">•</span>}
+              <a href={r.url} download={r.filename} className={`sc-link ${i === 0 ? 'font-bold text-emerald-800' : 'text-blue-800'}`} title={r.description}>
+                {r.label} &raquo;
+              </a>
+            </span>
+          ))}
         </div>
       </div>
     </div>
@@ -344,8 +327,8 @@ function Home({ onGo, mobile = false }) {
 
       {/* ------------------------------------------------------- get in touch */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
-        <a href="/Adarsh_Sahu_Resume_DataScience.pdf" download="Adarsh_Sahu_Resume_DataScience.pdf" className="sc-link showcase-display text-[14px]">
-          Download Data Science R&eacute;sum&eacute; (PDF)
+        <a href="/?view=quick#resumes" className="sc-link showcase-display text-[14px]">
+          R&eacute;sum&eacute;s (Data Science, Supply Chain, Production)
         </a>
         <a href={`mailto:${profile.email}`} className="sc-link">
           Email

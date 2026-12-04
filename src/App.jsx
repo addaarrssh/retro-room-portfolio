@@ -2,6 +2,9 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import Overlay from './components/UI/Overlay'
 import LoadingScreen from './components/UI/LoadingScreen'
 import FlatSite from './components/UI/FlatSite'
+
+const QUICK_VIEW =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'quick'
 import PhotoMode from './components/UI/PhotoMode'
 import { COMPACT, useDevice } from './hooks/useDevice'
 import MobileOS from './components/OS/MobileOS'
@@ -349,6 +352,9 @@ export default function App() {
   const mobileScreen = COMPACT && viewState === 'MONITOR_ZOOMED'
   const clearPending = useCallback(() => setPendingApp(null), [])
 
+  /* Recruiter quick view: the same content as a plain page, reachable from the
+     first frame ("Quick view") and shareable as addaarrssh.me/?view=quick. */
+  if (QUICK_VIEW) return <FlatSite reason="quick" />
   if (device.flat) return <FlatSite reason={device.reason} />
 
   return (

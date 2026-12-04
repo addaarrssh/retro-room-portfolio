@@ -135,9 +135,12 @@ export default function Overlay({
                 they are reachable from the first frame without sitting down at
                 the desk. Anchors, so the room's click-to-enter ignores them. */}
             <div className="pointer-events-auto mt-1 flex max-w-full flex-wrap items-center gap-1 animate-fade-in" style={{ animationDelay: '1.6s' }}>
-              <SlabLink href="/Adarsh_Sahu_Resume_DataScience.pdf" download="Adarsh_Sahu_Resume_DataScience.pdf" primary>
+              <SlabLink href="/?view=quick" primary>
+                <span>Quick view</span>
+              </SlabLink>
+              <SlabLink href="/?view=quick#resumes">
                 <Download size={12} />
-                <span>R&eacute;sum&eacute;</span>
+                <span>R&eacute;sum&eacute;s</span>
               </SlabLink>
               {profile.linkedin && <SlabLink href={profile.linkedin}>LinkedIn</SlabLink>}
               {profile.github && <SlabLink href={profile.github}>GitHub</SlabLink>}

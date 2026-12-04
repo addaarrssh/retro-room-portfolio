@@ -1,25 +1,89 @@
 /* ==========================================================================
    portfolio.js — Single source of truth for all content in Retro Room OS.
-   Directly derived from the latest Adarsh Sahu Data Science, Operations Research,
-   and FMCG Supply Chain Resumes (NIT Jamshedpur).
+   Kept in step with the three résumés (Data Science, Supply Chain, Core
+   Production, Dec 2026). Every project figure below comes from the project's
+   own code/outputs; NxtWave figures are platform-level team results.
    ========================================================================== */
 
 export const profile = {
   name: 'Adarsh Sahu',
   handle: 'addaarrssh',
   avatar: '/avatar.jpg',
-  role: 'Data Science | Applied Machine Learning | Operations Research',
+  role: "Growth & Strategy Intern @ NxtWave | NIT Jamshedpur '28",
   positioning:
-    'Student at NIT JSR combining applied machine learning, probabilistic risk modeling, statistical analytics, and operations research (OR) — translating statistical algorithms and constrained network optimization into measurable business ROI.',
+    'Production and Industrial Engineering student at NIT Jamshedpur. I build things that get used: ML models with honest evaluation, optimisation models for supply chains, and live platforms that ran real student competitions.',
   summary:
-    'Student at NIT JSR specializing in applied machine learning, dual-propensity classification, selective prediction, and operations research. Combining data science with quantitative optimization to optimize credit recovery, transit delays, multi-echelon supply networks, and fleet routing.',
+    'Production and Industrial Engineering student at NIT Jamshedpur working across data science, supply chain and operations. Growth & Strategy Intern at NxtWave, on a placement-prep platform used by 30K+ students.',
   location: 'Jamshedpur, Jharkhand, India',
   phone: '92040 88891',
   email: 'adarshprivate678@gmail.com',
   github: 'https://github.com/addaarrssh',
   linkedin: 'https://linkedin.com/in/addaarrssh',
   twitter: null,
-  availability: 'Open to Data Science, Machine Learning & Quantitative Operations roles',
+  availability: 'Open to Data Science, Supply Chain and Production / Operations internships',
+}
+
+/* Three tailored résumés. The reader view in Resume.app is built from this
+   data, so the site and the PDFs say the same thing. */
+export const resumes = [
+  {
+    id: 'datascience',
+    label: 'Data Science',
+    badge: 'Data Science / ML',
+    filename: 'Adarsh_Sahu_Resume_DataScience.pdf',
+    url: '/Adarsh_Sahu_Resume_DataScience.pdf',
+    description: 'Applied ML, risk modelling, survival analysis, ML competition platform',
+    headline: 'Data Science | Applied Machine Learning | Analytics',
+    summary:
+      'Production and Industrial Engineering undergraduate at NIT Jamshedpur who builds and ships end-to-end ML projects: leakage-audited risk models with SHAP explanations, uncertainty-aware classifiers that abstain when unsure, and a live ML competition platform used by student teams.',
+    experience: ['growth', 'ai', 'reports'],
+    projectIds: ['collections-intelligence', 'railcross', 'code-and-convey'],
+  },
+  {
+    id: 'supplychain',
+    label: 'Supply Chain',
+    badge: 'Supply Chain / Logistics',
+    filename: 'Adarsh_Sahu_Resume_SupplyChain.pdf',
+    url: '/Adarsh_Sahu_Resume_SupplyChain.pdf',
+    description: 'Network design (MILP), vehicle routing, live warehouse-operations contest',
+    headline: 'Supply Chain | Logistics | Operations Research',
+    summary:
+      'Production and Industrial Engineering undergraduate at NIT Jamshedpur. I build working optimisation models for distribution problems (network design, vehicle routing, lead-time analysis) and designed and ran a live warehouse-operations contest for students.',
+    experience: ['growth', 'pipeline', 'reports'],
+    projectIds: ['fmcg-network-optimizer', 'fmcg-milkrun-route-optimizer', 'dark-store-blitz'],
+  },
+  {
+    id: 'production',
+    label: 'Core Production',
+    badge: 'Production / Operations',
+    filename: 'Adarsh_Sahu_Resume_Production.pdf',
+    url: '/Adarsh_Sahu_Resume_Production.pdf',
+    description: 'Facility layout & material handling, plant-to-market optimisation',
+    headline: 'Production & Industrial Engineering | Operations | Optimisation',
+    summary:
+      'Production and Industrial Engineering undergraduate at NIT Jamshedpur with a strong base in operations research, production planning and facility layout. I build optimisation models for plant-to-market operations and designed and ran a live warehouse layout and material-handling contest.',
+    experience: ['growth', 'pipeline', 'reports'],
+    projectIds: ['dark-store-blitz', 'fmcg-network-optimizer', 'fmcg-milkrun-route-optimizer'],
+  },
+]
+
+/* Internship. `bullets` are keyed so each résumé can pick its own angle. */
+export const experience = {
+  title: 'Growth & Strategy Intern',
+  org: 'NxtWave',
+  context: 'Placement-prep platform used by 30K+ students',
+  period: 'Jul 2026 – Present',
+  location: 'Remote',
+  bullets: {
+    growth:
+      'Contributed to a team that grew the platform 3.5× in 5 months (7.9K to 27K+ users) and ~10× monthly revenue.',
+    ai: 'Supported the launch and rollout of an AI helper that reached 18K+ runs within 4 months, and data work behind a 14K+ question bank.',
+    pipeline:
+      'Run the contributor submission pipeline end to end (intake, review, quality control, turnaround tracking), helping grow the question bank to 14K+ OA questions and 31K+ placement records.',
+    reports:
+      "Build recurring activity reports in SQL and Excel, grouped by college and date, for the team's weekly planning.",
+    mock: 'Assisted with a mock OA platform that served 5K+ timed assessment attempts; supported community features that reached 36K+ messages in 3 months.',
+  },
 }
 
 export const disks = [
@@ -33,360 +97,411 @@ export const disks = [
 ]
 
 export const hardware = [
-  { part: 'CORE', label: 'Python · SQL · C++', detail: 'Computational Engines & Scalable Workflows' },
-  { part: 'ML', label: 'scikit-learn · XGBoost', detail: 'Dual-Propensity Classifiers & Gradient Boosting' },
-  { part: 'OPT', label: 'anyLogistix · OR-Tools', detail: 'MILP, CVRPTW & Multi-Echelon Network Solvers' },
-  { part: 'DATA', label: 'pandas · NumPy · SciPy', detail: 'Vectorised Analytics, Lag Features & SHAP' },
-  { part: 'DB', label: 'PostgreSQL · CTEs', detail: 'Relational Modeling, Window Functions & Logistics EDA' },
+  { part: 'CORE', label: 'Python · SQL', detail: 'Analysis, modelling and automation' },
+  { part: 'ML', label: 'scikit-learn · XGBoost', detail: 'Classification, ranking & SHAP explanations' },
+  { part: 'OPT', label: 'PuLP · MILP', detail: 'Network design & vehicle routing' },
+  { part: 'WEB', label: 'Node.js · Flask', detail: 'Live platforms for real events' },
+  { part: 'DB', label: 'PostgreSQL · SQLite', detail: 'CTEs, window functions & logistics analysis' },
 ]
 
 export const education = {
   institution: 'National Institute of Technology Jamshedpur',
-  shortName: 'NIT JSR',
-  degree: 'Student at NIT JSR',
+  shortName: 'NIT Jamshedpur',
+  degree: 'B.Tech, Production and Industrial Engineering',
   startYear: 2024,
   endYear: 2028,
   cgpa: '7.45',
   location: 'Jamshedpur, Jharkhand',
+  school: 'Class XII (CBSE): 88.4% | Class X (CBSE): 90.4%',
   coursework:
-    'Operations Research, Probability & Engineering Statistics, Supply Chain Management, Optimization Theory, Statistical Quality Control (SQC), Facility Layout, Database Systems (DBMS)',
-  note: 'Rigorous quantitative foundation: Operations Research, Probability & Statistics, Supply Chain, and Optimization feed directly into machine learning loss functions, constrained optimization, and network modeling.',
+    'Operations Research, Production Planning & Control, Facility Layout & Material Handling, Supply Chain Management, Statistical Quality Control, Probability & Statistics, Optimization, DBMS',
+  note: 'Industrial engineering gives me the operations side (planning, layout, quality); the projects add the data and software side.',
 }
 
 export const stats = [
-  { label: 'PUBLIC REPOS', value: '23+' },
   { label: 'INTERN', value: 'NxtWave' },
+  { label: 'PLATFORM USERS', value: '27K+' },
+  { label: 'LIVE EVENTS RUN', value: '2' },
   { label: 'GRADUATES', value: '2028' },
-  { label: 'BASED IN', value: 'JH, IN' },
 ]
 
-/* --------------------------------------------------------------------------
-   Skill groups — aligned directly with Data Science, OR, and FMCG resumes
-   -------------------------------------------------------------------------- */
+/* Skill groups. No percentage bars: they have no basis and invite the wrong
+   questions. Each group is a plain list of things used in real projects. */
 export const skillGroups = [
   {
-    id: 'machine-learning',
-    label: 'MACHINE LEARNING & MODELING',
-    learning: false,
+    id: 'data-ml',
+    label: 'DATA & MACHINE LEARNING',
     skills: [
-      { name: 'Supervised & Unsupervised Learning', level: 92 },
-      { name: 'Gradient Boosted Trees (XGBoost, LightGBM)', level: 90 },
-      { name: 'Dual-Propensity Classification', level: 92 },
-      { name: 'Learning-to-Rank (NDCG, MRR)', level: 86 },
-      { name: 'Time-Series Forecasting (Prophet, ARIMA)', level: 84 },
-      { name: 'TreeSHAP & Model Interpretability', level: 88 },
-      { name: 'Data Leakage Auditing & Control', level: 94 },
-      { name: 'Selective Prediction & Abstention Bands', level: 85 },
-      { name: 'Credit Risk Scoring (ROC-AUC, Gini, KS)', level: 90 },
+      { name: 'Python (pandas, NumPy, SciPy)' },
+      { name: 'SQL (PostgreSQL: CTEs, window functions)' },
+      { name: 'XGBoost, scikit-learn' },
+      { name: 'Classification & learning-to-rank' },
+      { name: 'Survival analysis' },
+      { name: 'SHAP, leakage auditing, calibration' },
+      { name: 'RAG, FAISS, embeddings' },
     ],
   },
   {
-    id: 'operations-research',
-    label: 'OPERATIONS RESEARCH & SUPPLY CHAIN',
-    learning: false,
+    id: 'supply-chain',
+    label: 'SUPPLY CHAIN & OPERATIONS',
     skills: [
-      { name: 'Mixed-Integer Linear Programming (MILP)', level: 90 },
-      { name: 'Network Design & Facility Location (anyLogistix)', level: 88 },
-      { name: 'Vehicle Routing & Milk-Run Optimization (OR-Tools)', level: 88 },
-      { name: 'Inventory Replenishment & Safety Stock Pooling', level: 86 },
-      { name: 'Capacity Planning & Bottleneck Scheduling', level: 84 },
-      { name: 'Cost-to-Serve & Freight Spend Benchmarking', level: 86 },
-      { name: 'Commercial Fleet Dispatch & Logistics Operations', level: 88 },
+      { name: 'Network design (facility location MILP)' },
+      { name: 'Vehicle routing (CVRPTW), milk runs' },
+      { name: 'Inventory norms (EOQ, ROP, safety stock)' },
+      { name: 'Lead-time & SLA analysis' },
+      { name: 'Production planning & control' },
+      { name: 'Facility layout & material handling' },
+      { name: 'SQC / SPC, lean tools' },
     ],
   },
   {
-    id: 'languages-tools',
-    label: 'LANGUAGES & ANALYTICS TOOLS',
-    learning: false,
+    id: 'build',
+    label: 'BUILDING & TOOLS',
     skills: [
-      { name: 'Python (NumPy, pandas, SciPy)', level: 95 },
-      { name: 'SQL & PostgreSQL (CTEs, Window Functions)', level: 90 },
-      { name: 'C++', level: 78 },
-      { name: 'Git & Bash / Linux', level: 86 },
-      { name: 'FastAPI & REST Serving', level: 80 },
-      { name: 'FAISS Vector Search & RAG', level: 82 },
-      { name: 'Advanced Excel (Solver, What-If)', level: 88 },
-      { name: 'Tableau & EDA', level: 82 },
+      { name: 'Node.js, Flask, FastAPI' },
+      { name: 'Streamlit, React' },
+      { name: 'PuLP, Advanced Excel (Solver)' },
+      { name: 'Git, Render, Vercel, Cloudflare' },
     ],
   },
 ]
 
 export const toolbelt = [
   'Python',
+  'SQL',
   'PostgreSQL',
-  'XGBoost',
-  'LightGBM',
-  'TreeSHAP',
   'pandas',
-  'NumPy',
-  'SciPy',
   'scikit-learn',
-  'anyLogistix',
-  'Google OR-Tools',
-  'IBM CPLEX',
-  'FastAPI',
-  'FAISS',
-  'Git',
+  'XGBoost',
+  'SHAP',
+  'PuLP',
+  'Excel',
+  'Node.js',
+  'Flask',
   'Streamlit',
+  'Git',
 ]
 
-export const learningNow = [
-  'PyTorch',
-  'Deep Reinforcement Learning for Logistics',
-  'Docker & Containerized Model Serving',
-  'MLflow Model Lifecycle Management',
-  'Stochastic Optimization',
-  'Causal Inference & Uplift Modeling',
-]
+export const learningNow = ['Discrete-event simulation (SimPy)', 'Line balancing & OEE analysis', 'Docker']
 
-/* Timeline — work experience and milestones directly from resumes */
+/* Timeline — newest first */
 export const timeline = [
   {
     year: 'Jul 2026 – Present',
-    title: 'Data Analytics & Growth Intern — NxtWave',
-    org: 'NxtWave (Remote)',
-    body: 'Spearheaded analytics and user acquisition modeling across 50+ campus engineering clusters, tracking onboarding funnels and retention dynamics to guide product growth.',
+    title: 'Growth & Strategy Intern',
+    org: 'NxtWave · placement-prep platform used by 30K+ students',
+    body: 'Part of the team that grew the platform 3.5× in 5 months (7.9K to 27K+ users) with ~10× monthly revenue growth. I run the contributor submission pipeline, support the AI helper (18K+ runs) and build weekly activity reports in SQL and Excel.',
   },
   {
-    year: 'Jun 2024 – Present',
-    title: 'Operations Assistant — Commercial Fleet Operations',
-    org: 'Family Business (Commercial Roadways & Freight Fleet)',
-    body: 'Hands-on commercial fleet operations for 15+ commercial vehicles across Eastern freight corridors. Assisted in freight rate negotiations, per-ton/per-km costing structures, and dispatch scheduling.',
+    year: 'Nov 2026',
+    title: 'Dark Store Blitz',
+    org: 'Live warehouse-operations contest · designed, built and hosted',
+    body: 'Designed the contest and built the platform, then hosted and monitored it live, offline, while student teams played on their phones.',
   },
   {
-    year: '2026',
-    title: 'Collections Intelligence — Dual-Propensity Credit Recovery',
-    org: 'Applied Credit Risk & Quantitative Modeling',
-    body: 'Engineered a dual-propensity classification framework for 20,000 delinquent borrowers decoupling Willingness to Pay from Ability to Pay. Eliminated 9 leakage variables and simulated a 30% contact-capacity constrained call center, delivering an INR 36.97 Crore net cash recovery uplift.',
-  },
-  {
-    year: '2026',
-    title: 'Multi-Echelon SCM Network & Freight Cost Optimizer',
-    org: 'Operations Research & SCM Analytics',
-    body: 'Formulated a 3-tier Capacitated Facility Location MILP in anyLogistix/CPLEX across manufacturing plants, candidate mother hubs, and 30 regional distributor clusters in Eastern India. Achieved 98.2% OTIF and 13.8% TLC savings. Modeled CVRPTW milk-runs in OR-Tools cutting transit distance by 61.9% and saving INR 12.5 Lakhs/month.',
-  },
-  {
-    year: '2026',
-    title: 'RailCross + PRAHARI + Search Ranking',
-    org: 'Spatial ML, Fraud Detection & LTR',
-    body: 'Shipped RailCross with unseen crossing-level holdouts (ROC-AUC 0.888) and calibrated UNKNOWN abstention bands. Built PRAHARI dual-engine scam detector for the ET AI Hackathon 2026 and trained pairwise XGBoost ranker on MSLR-WEB10K (NDCG@10 0.5581, MRR 0.8516).',
+    year: 'Nov 2026',
+    title: 'Code & Convey 2026',
+    org: 'Analytics & Consulting Club, NIT Jamshedpur',
+    body: "Designed, built and hosted the competition website for the club's ML challenge, with a Kaggle-style scorer and live leaderboard, and ran it through the event.",
   },
   {
     year: '2024 – 2028',
-    title: 'Student at NIT JSR',
+    title: 'B.Tech, Production and Industrial Engineering',
     org: 'NIT Jamshedpur',
-    body: 'Operations Research, Probability & Statistics, Supply Chain Management, Optimization Theory, Facility Layout, and Engineering Economics. CGPA: 7.45.',
+    body: 'CGPA 7.45. Operations research, production planning & control, facility layout, supply chain management and statistical quality control.',
   },
 ]
 
 export const competitionsAndLeadership = {
   competitions: [
-    { title: 'ET AI Hackathon 2026', detail: 'Built PRAHARI digital fraud intelligence platform combining Naive Bayes with rule engine; top standout project.' },
-    { title: 'Search Ranking Benchmark', detail: 'Pairwise XGBoost ranker on MSLR-WEB10K achieving NDCG@10 0.5581 and MRR 0.8516.' },
-    { title: 'XAVENIR 2026', detail: 'National finalist in hallucination detection in AI summaries without pretrained embeddings.' },
-    { title: 'MOVES 2026', detail: 'Operations & business simulation competition finalist.' },
+    {
+      title: 'ET AI Hackathon 2026',
+      detail: 'Built PRAHARI (in-browser scam detector for English, Hindi and Hinglish) and EnergyShield AI (LP-based crude-supply disruption planner).',
+    },
+    {
+      title: 'XAVENIR 2026 (Finalist)',
+      detail: 'Hallucination detection without any pretrained models; hand-built text features reached 0.95 5-fold accuracy.',
+    },
+    {
+      title: 'MOVES 2026 (National Finalist)',
+      detail: "Strategy case on a bank's 2035 operating model; built the impact model behind every figure in the pitch.",
+    },
+    {
+      title: 'Design competitions',
+      detail: 'Won the NIT Jamshedpur Post Office poster competition (₹5,000 prize) and the Hindi Month online banner competition.',
+    },
   ],
   leadership: [
-    { role: 'Core Team Member', org: 'Phocus NIT Jamshedpur', detail: 'Led photography, event media coverage, and technical equipment staging for annual college fests.' },
-    { role: 'Volunteer', org: 'National Service Scheme (NSS)', detail: 'Community outreach, student development & social initiatives.' },
+    { role: 'Core Team Member', org: 'Phocus, NIT Jamshedpur', detail: 'Plan crews, equipment and coverage schedules for campus festivals.' },
+    { role: 'Volunteer', org: 'National Service Scheme (NSS)', detail: 'Community outreach and campus social-impact work.' },
   ],
 }
 
 export const principles = [
   {
     title: 'Evaluation before accuracy',
-    body: 'The first question on any project is what a fair test looks like and how the model could fail it. Spatial holdouts, time-ordered splits, and business loss metrics come before tuning.',
+    body: 'The first question on any project is what a fair test looks like. Held-out crossings, leakage audits and business-level metrics come before tuning.',
   },
   {
     title: "A model should be able to say 'I don't know'",
-    body: 'Abstention bands, stale-input handling, and calibrated uncertainty. A prediction offered with false confidence is worse than none at all.',
+    body: 'RailCross answers UNKNOWN when its data is stale. A confident wrong answer is worse than none.',
   },
   {
-    title: 'Measurable business return',
-    body: 'Translate statistical metrics (ROC-AUC, KS, Gini) and OR formulas (MILP, CVRPTW) into tangible economics — cash recovery uplift, freight savings, and constrained capacity decisions.',
+    title: 'Ship it to real users',
+    body: 'Two of my projects ran live events: a Kaggle-style ML competition and a warehouse contest played on phones. Real users find the bugs a notebook never will.',
   },
   {
     title: 'Claim only what the data supports',
-    body: 'Zero data leakage. Audit variables, state synthetic benchmarks clearly, and claim only results that survive rigorous out-of-sample testing.',
+    body: 'Simulated data is labelled as simulated, and every number here can be traced to the code that produced it.',
   },
 ]
 
 export const aboutParagraphs = [
-  'Student at NIT JSR specializing in applied machine learning, probabilistic risk modeling, statistical analytics, and operations research (OR) — translating statistical algorithms and constrained network optimization into measurable business ROI.',
-  'I work end-to-end: framing mathematical formulations, engineering robust features, auditing for data leakage, designing evaluations that can actually fail, and translating model outputs into clear operational decisions.',
-  'That discipline spans both Data Science and Operations Research: Collections Intelligence decouples Willingness from Ability to Pay across 20,000 delinquent borrowers, delivering an INR 36.97 Crore cash recovery uplift under 30% call capacity constraints. In supply chain, I formulated 3-tier Capacitated Facility Location MILP in anyLogistix/CPLEX delivering 98.2% OTIF and 13.8% TLC savings, and secondary milk-run CVRPTW saving INR 12.5L/month.',
+  'I study Production and Industrial Engineering at NIT Jamshedpur and work across three areas: data science, supply chain and production operations.',
+  'At NxtWave I am a Growth & Strategy Intern on a placement-prep platform used by 30K+ students. I was part of the team that grew it 3.5× in 5 months, and I run the contributor submission pipeline and the weekly activity reports.',
+  'On my own I build projects end to end: a credit-recovery model that splits willingness to pay from ability to pay, optimisation models for FMCG distribution, and two platforms that ran real student competitions, Code & Convey and Dark Store Blitz.',
 ]
 
 /* --------------------------------------------------------------------------
-   Projects — matching Data Science, Operations Research & FMCG resumes
+   Projects. `resumeBullets` feed the Resume.app reader view.
    -------------------------------------------------------------------------- */
 export const projects = [
   {
     id: 'collections-intelligence',
     title: 'Collections Intelligence',
-    subtitle: 'Dual-Propensity Credit Recovery Optimizer',
+    subtitle: 'Credit Recovery Optimizer',
     year: 2026,
     accent: '#10b981',
     glyph: '💎',
     summary:
-      'Dual-propensity classification framework for 20,000 delinquent borrowers, delivering INR 36.97 Crore net cash recovery uplift under a 30% call capacity constraint.',
+      'Two models for 20,000 delinquent accounts, willingness to pay and ability to pay, ranked under a 30% call-capacity limit: +₹36.97 Cr projected recovery vs a random baseline.',
     description:
-      'Engineered a dual-propensity classification framework for 20,000 delinquent borrowers, decoupling behavioral Willingness to Pay from financial Ability to Pay to optimize call-center targeting and reduce recovery budget waste. Audited and eliminated 9 data-leakage variables; benchmarked models using global banking risk standards: ROC-AUC 0.7226, Gini Coefficient 0.4451, and Kolmogorov-Smirnov (KS) Statistic 34.15%. Applied TreeSHAP to interpret feature mechanics: proved Willingness is governed by promise-to-pay adherence and contact responsiveness, while Ability is governed by salary credit frequency and debt-to-income. Simulated a 30% contact-capacity constrained call center via a 2×2 decision matrix, delivering an INR 36.97 Crore net cash recovery uplift over the 34% random baseline.',
+      'Split debt recovery for 20,000 delinquent accounts into two problems: willingness to pay (behavioural signals) and ability to pay (financial signals). Audited 102 variables and removed 9 post-event leakage features; the XGBoost models reached ROC-AUC 0.72, Gini 0.45 and KS 34%. TreeSHAP showed the two problems have no overlapping drivers, which justified a 2×2 action matrix (nudge, restructure, escalate, settle). Under a 30% call-capacity limit, ranking accounts by expected recovery raised projected recovery from ₹15.99 Cr to ₹52.96 Cr (+₹36.97 Cr) versus a random baseline.',
     metrics: [
-      { value: '0.7226', label: 'ROC-AUC' },
-      { value: '0.4451', label: 'Gini Coeff' },
-      { value: '34.15%', label: 'KS Statistic' },
-      { value: '₹36.97 Cr', label: 'Recovery Uplift' },
+      { value: '0.72', label: 'ROC-AUC' },
+      { value: '0.45', label: 'Gini' },
+      { value: '34%', label: 'KS Statistic' },
+      { value: '+₹36.97 Cr', label: 'Projected Recovery' },
     ],
-    tech: ['Python', 'XGBoost', 'TreeSHAP', 'SciPy', 'scikit-learn', 'pandas', 'Risk Modeling'],
+    tech: ['Python', 'XGBoost', 'TreeSHAP', 'pandas', 'scikit-learn'],
     repo: 'https://github.com/addaarrssh/collections-intelligence',
-    demo: 'https://addaarrssh.vercel.app/',
+    demo: null,
+    resumeBullets: [
+      'Split debt recovery for 20,000 delinquent accounts into two models: willingness to pay (behavioural signals) and ability to pay (financial signals).',
+      'Audited 102 variables and removed 9 post-event leakage features; models reached ROC-AUC 0.72, Gini 0.45, KS 34%.',
+      'TreeSHAP showed the two problems have no overlapping drivers, which justified a 2×2 action matrix (nudge, restructure, escalate, settle).',
+      'Under a 30% call-capacity limit, ranking accounts by expected recovery raised projected recovery from ₹15.99 Cr to ₹52.96 Cr (+₹36.97 Cr) versus a random baseline.',
+    ],
   },
   {
-    id: 'fmcg-network-optimizer',
-    title: 'Multi-Echelon SCM Network Optimizer',
-    subtitle: 'Capacitated Facility Location & Freight Cost Optimizer',
+    id: 'dark-store-blitz',
+    title: 'Dark Store Blitz',
+    subtitle: 'Live Warehouse-Operations Contest',
     year: 2026,
-    accent: '#f59e0b',
-    glyph: '🏭',
+    accent: '#ec4899',
+    glyph: '🛒',
     summary:
-      'Formulated 3-tier Capacitated Facility Location MILP across manufacturing plants, mother hubs, and 30 distributor clusters in Eastern India, achieving 98.2% OTIF and 13.8% TLC savings.',
+      'Designed, built and hosted a live offline contest where student teams stocked a warehouse and raced timed picking orders on their phones.',
     description:
-      'Formulated a 3-tier Capacitated Facility Location Mixed-Integer Linear Program (MILP) in anyLogistix and IBM CPLEX across manufacturing plants, candidate mother hubs, and 30 regional distributor clusters in Eastern India. Optimized cost-to-serve trade-offs balancing fixed warehouse operating overhead against tiered linehaul (16-ton FTL) and secondary distributor delivery (3-ton LTL) freight rates. Applied the Square Root Law of Inventory to quantify safety stock pooling across consolidated hubs, shrinking Days of Inventory on Hand (DOH) while achieving 98.2% OTIF and 13.8% Total Logistics Cost (TLC) savings.',
+      'Designed the contest and built the platform, then hosted and monitored it live, offline, for student teams playing on their phones. Teams stock 24 products on a 10×10 warehouse grid under cold-chain, chemical-segregation and weight rules, then plan picking routes for timed orders; a shortest-path solver scores every route against the best possible one. Disruption rounds (blocked and one-way aisles, double orders), a 3D spectator broadcast and an organiser console ran the show. Built for up to 300 teams with zero npm dependencies, load-tested with 300 bot teams, 47 automated tests, and crash recovery that restores a running game without anyone rejoining.',
     metrics: [
-      { value: '98.2%', label: 'OTIF Delivery' },
-      { value: '13.8%', label: 'TLC Savings' },
-      { value: '3-Tier', label: 'MILP Model' },
-      { value: '30 Clusters', label: 'Network Scope' },
+      { value: 'Live', label: 'Offline Event' },
+      { value: '300', label: 'Team Capacity' },
+      { value: '47', label: 'Automated Tests' },
+      { value: '0', label: 'npm Dependencies' },
     ],
-    tech: ['anyLogistix', 'IBM CPLEX', 'MILP', 'GIS', 'Supply Chain Analytics', 'Python'],
-    repo: 'https://github.com/addaarrssh/fmcg-network-optimizer',
-    demo: null,
+    tech: ['Node.js', 'Server-Sent Events', 'CSS 3D', 'BFS route solver'],
+    repo: 'https://github.com/addaarrssh/dark-store-blitz-v2',
+    demo: 'https://dark-store-blitz-v2.onrender.com/',
+    resumeBullets: [
+      'Designed the contest and built the platform, then hosted and monitored it live, offline, for student teams playing on their phones.',
+      'Teams stock 24 products on a 10×10 warehouse grid under cold-chain, chemical and weight rules, then plan picking routes for timed orders; a shortest-path solver scores every route against the best possible one.',
+      'Added disruption rounds (blocked aisles, one-way aisles, double orders) and an organiser console; load-tested with 300 bot teams.',
+    ],
   },
   {
-    id: 'fmcg-milkrun-route-optimizer',
-    title: 'FMCG Secondary Transportation Optimizer',
-    subtitle: 'CVRPTW Secondary Freight & Milk-Run Route Optimizer',
+    id: 'code-and-convey',
+    title: 'Code & Convey 2026',
+    subtitle: 'ML Competition Platform · ACC, NIT Jamshedpur',
     year: 2026,
-    accent: '#06b6d4',
-    glyph: '🚚',
+    accent: '#f97316',
+    glyph: '🏆',
     summary:
-      'Modeled CVRPTW for secondary dispatch to 30 distributor touchpoints, cutting fleet transit distance by 61.9% and saving INR 12.5 Lakhs/month in freight spend.',
+      "Designed, built and hosted the club's ML competition website: a Kaggle-style scorer for 500K-row submissions with a public/private leaderboard.",
     description:
-      'Modeled a Capacitated Vehicle Routing Problem with Time Windows (CVRPTW) for secondary dispatch from regional hubs to 30 distributor touchpoints across urban delivery corridors. Clustered delivery beats and scheduled cyclic multi-stop milk runs, consolidating 30 ad-hoc trips into 7 dedicated routes and boosting truck volumetric cube fill rate from 42% to 82.9%. Synchronized warehouse dock departure windows with distributor unloading SLAs, cutting secondary fleet transit distance by 61.9% and saving INR 12.5 Lakhs/month in freight spend.',
+      "Designed, built and hosted the competition website for the Analytics & Consulting Club's ML challenge (predict product length from messy catalogue text, 1.5M records), and ran it live through the event. The evaluator scores each 500K-row submission instantly on a hidden test set (R², RMSE tie-break), with a public/private split so teams cannot overfit the leaderboard. Hardened for a live event: 5 submissions per team per day, strict ID matching, NaN/duplicate rejection, and ground truth kept out of the codebase.",
     metrics: [
-      { value: '61.9%', label: 'Transit Cut' },
-      { value: '82.9%', label: 'Cube Fill Rate' },
-      { value: '₹12.5L/mo', label: 'Freight Saved' },
-      { value: '7 Routes', label: 'Consolidated' },
+      { value: '1.5M', label: 'Records' },
+      { value: '500K', label: 'Rows per Submission' },
+      { value: 'R²', label: 'Scored Live' },
+      { value: 'Public/Private', label: 'Leaderboard Split' },
     ],
-    tech: ['Google OR-Tools', 'anyLogistix', 'Python', 'GIS', 'Logistics Optimization'],
-    repo: 'https://github.com/addaarrssh/fmcg-milkrun-route-optimizer',
-    demo: null,
+    tech: ['Flask', 'pandas', 'SQLite', 'Render', 'GitHub Actions'],
+    repo: null,
+    demo: 'https://code-and-convey-v2.onrender.com/',
+    resumeBullets: [
+      "Designed, built and hosted the competition website for the Analytics & Consulting Club's ML challenge (predict product length from messy catalogue text, 1.5M records), and ran it live through the event.",
+      'Wrote a Kaggle-style evaluator that scores each 500K-row submission instantly on a hidden test set (R², RMSE tie-break), with a public/private split so teams cannot overfit the leaderboard.',
+      'Hardened it for a live event: 5 submissions per team per day, strict ID matching, NaN/duplicate rejection, and ground truth kept out of the codebase.',
+    ],
   },
   {
     id: 'railcross',
-    title: 'RailCross',
-    subtitle: 'Transit Logistics & Uncertainty-Calibrated Predictor',
+    title: 'RailCross AI',
+    subtitle: 'Railway Crossing Delay Assistant',
     year: 2026,
     accent: '#3b82f6',
     glyph: '🚦',
     summary:
-      'Spatial-temporal classification engine predicting railway level-crossing states and delay queues with a calibrated UNKNOWN abstention band reaching ~90% accuracy.',
+      'Predicts whether a level-crossing gate is open or closed, estimates reopening time with survival analysis, and says UNKNOWN when unsure.',
     description:
-      'Developed a spatial-temporal classification engine predicting railway level-crossing states and delay queues from traffic flow telemetry and stoppage duration signals, visualized on an interactive Next.js map interface. Enforced generalization by withholding 3 out of 14 crossings entirely as a spatial holdout, outperforming rule baselines with ROC-AUC 0.888 and F1 0.593 (vs. 0.16 baseline). Implemented an uncertainty-based selective abstention band that lifts prediction precision on accepted cases to ~90%, intentionally declining to predict when sensor signals are stale or ambiguous.',
+      'Predicts whether a level-crossing gate is open or closed from simulated traffic behaviour, and answers UNKNOWN when data is stale or confidence is low instead of guessing. Reopening time is framed as a discrete-time survival problem, giving a median reopening time with 80% confidence intervals. Entire crossings are held out of training (rotated so each is unseen once), with cluster-bootstrap confidence intervals and baseline comparisons. Deployed as a live map on Cloudflare Workers.',
     metrics: [
-      { value: '0.888', label: 'ROC-AUC' },
-      { value: '~90%', label: 'Precision on Accepted' },
-      { value: '0.593', label: 'F1 Score' },
-      { value: '<100ms', label: 'Inference SLA' },
+      { value: 'UNKNOWN', label: 'Abstains When Unsure' },
+      { value: 'Survival', label: 'Reopening Model' },
+      { value: '14', label: 'Crossing Profiles' },
+      { value: 'Live', label: 'Map Demo' },
     ],
-    tech: ['Python', 'scikit-learn', 'TypeScript', 'Next.js', 'Cloudflare Workers', 'Spatial ML'],
+    tech: ['Python', 'scikit-learn', 'TypeScript', 'Cloudflare Workers'],
     repo: 'https://github.com/addaarrssh/railcross-ai',
     demo: 'https://railcross-ai.adarshprivate678.workers.dev',
+    resumeBullets: [
+      'Predicts whether a level-crossing gate is open or closed from simulated traffic behaviour, and answers UNKNOWN when data is stale or confidence is low instead of guessing.',
+      'Framed reopening time as a discrete-time survival analysis problem, giving a median reopening time with 80% confidence intervals.',
+      'Held entire crossings out of training (rotated so each is unseen once), with cluster-bootstrap confidence intervals and baseline comparisons; deployed as a live map.',
+    ],
   },
   {
-    id: 'm5-forecasting',
-    title: 'Hierarchical Demand Forecasting',
-    subtitle: 'M5 Retail Demand & Inventory Optimization',
+    id: 'fmcg-network-optimizer',
+    title: 'FMCG Distribution Network Optimizer',
+    subtitle: 'Facility Location & Freight Cost MILP',
     year: 2026,
-    accent: '#eab308',
-    glyph: '📊',
+    accent: '#f59e0b',
+    glyph: '🏭',
     summary:
-      'Modeled item-level daily retail demand across multi-tier hierarchies using Prophet vs XGBoost with sequential lag and rolling features to minimize stockouts.',
+      'Two-echelon facility location MILP for a simulated Eastern-India FMCG network: consolidated to 2 hubs and cut total landed cost by 11.8% (~₹1.08 Cr a year).',
     description:
-      'Modeled item-level daily product demand across multi-tier retail hierarchies using multi-year sales, calendar promotions, and price elasticity to minimize stockouts and inventory holding costs. Engineered a sequential feature pipeline with lag variables (shift(1)), rolling-window statistics (7d/28d moving averages), and event flags for seasonal promotional surges. Benchmarked statistical time-series (Prophet) against gradient-boosted trees (XGBoost), evaluating multi-horizon performance via MAE/RMSE to optimize replenishment and distribution scheduling.',
+      'Formulated a two-echelon capacitated facility location MILP for a simulated Eastern-India FMCG network: 2 plants, 6 candidate hubs and 25 distributors, with FTL primary and LTL secondary freight. The model balances fixed warehouse cost against inbound and outbound freight under plant capacity, hub throughput and lead-time limits. It consolidated the network to 2 hubs (Ranchi, Dankuni) and cut total landed cost by 11.8%, about ₹1.08 Cr a year.',
     metrics: [
-      { value: 'XGBoost', label: 'GBDT Model' },
-      { value: 'Prophet', label: 'Time-Series' },
-      { value: 'Multi-Tier', label: 'Hierarchy' },
-      { value: 'MAE/RMSE', label: 'Loss Metrics' },
+      { value: '11.8%', label: 'Landed Cost Cut' },
+      { value: '₹1.08 Cr', label: 'Per Year' },
+      { value: '6 → 2', label: 'Candidate Hubs → Chosen' },
+      { value: '25', label: 'Distributors' },
     ],
-    tech: ['Python', 'pandas', 'Prophet', 'XGBoost', 'Time-Series Forecasting', 'Inventory Optimization'],
-    repo: 'https://github.com/addaarrssh/m5-walmart-sales-forecasting',
+    tech: ['Python', 'PuLP', 'MILP', 'pandas'],
+    repo: null,
     demo: null,
+    resumeBullets: [
+      'Formulated a two-echelon capacitated facility location MILP for a simulated Eastern-India FMCG network: 2 plants, 6 candidate hubs, 25 distributors, FTL primary and LTL secondary freight.',
+      'Balanced fixed warehouse cost against inbound and outbound freight; the model consolidated to 2 hubs (Ranchi, Dankuni) and cut total landed cost by 11.8% (about ₹1.08 Cr a year).',
+    ],
   },
   {
-    id: 'search-ranking',
-    title: 'Search Ranking Benchmark',
-    subtitle: 'Pairwise XGBoost Ranker on MSLR-WEB10K',
+    id: 'fmcg-milkrun-route-optimizer',
+    title: 'Milk-Run Route Optimizer',
+    subtitle: 'Secondary Transportation (CVRPTW)',
     year: 2026,
-    accent: '#8b5cf6',
-    glyph: '🔍',
+    accent: '#06b6d4',
+    glyph: '🚚',
     summary:
-      'Trained pairwise XGBoost ranker on MSLR-WEB10K benchmark with 136 features, achieving NDCG@10 0.5581 and MRR 0.8516.',
+      'Clarke-Wright + 2-opt routing coded from scratch: 30 trips into 7 milk runs, 62% less distance, truck fill from 42% to 83%.',
     description:
-      'Trained a pairwise XGBoost ranking model on the MSLR-WEB10K benchmark comprising 136 features and graded human relevance judgements, incorporating BM25, TF-IDF, freshness, and query-document popularity signals. Evaluated with NDCG@10 (0.5581) and Mean Reciprocal Rank (MRR 0.8516), directly addressing ranking quality over naive classification accuracy.',
+      'Solved a capacitated vehicle routing problem with time windows (CVRPTW) for depot-to-distributor dispatch on simulated data, coding the Clarke-Wright savings heuristic and 2-opt improvement from scratch. Consolidated 30 point-to-point trips into 7 milk runs: distance down from 2,056 km to 782 km (62%), truck fill up from 42% to 83%, with 96.5% of deliveries inside their time window.',
     metrics: [
-      { value: '0.5581', label: 'NDCG@10' },
-      { value: '0.8516', label: 'MRR' },
-      { value: '136', label: 'Features' },
-      { value: 'MSLR', label: 'Benchmark' },
+      { value: '62%', label: 'Less Distance' },
+      { value: '30 → 7', label: 'Trips → Milk Runs' },
+      { value: '42% → 83%', label: 'Truck Fill' },
+      { value: '96.5%', label: 'On-Time Window' },
     ],
-    tech: ['Python', 'XGBoost', 'Learning to Rank', 'BM25', 'TF-IDF', 'Information Retrieval'],
-    repo: 'https://github.com/addaarrssh/search-ranking-model',
+    tech: ['Python', 'Clarke-Wright', '2-opt', 'NumPy'],
+    repo: null,
     demo: null,
+    resumeBullets: [
+      'Solved a capacitated vehicle routing problem with time windows (CVRPTW) for depot-to-distributor dispatch, coding the Clarke-Wright savings heuristic and 2-opt improvement from scratch.',
+      'Consolidated 30 point-to-point trips into 7 milk runs: distance down from 2,056 km to 782 km (62%), truck fill up from 42% to 83%, 96.5% of deliveries inside their time window.',
+    ],
   },
   {
-    id: 'olist-sql',
-    title: 'Logistics & Supply Chain Operations Analytics',
-    subtitle: 'PostgreSQL Advanced Analytics on 100k+ Orders',
+    id: 'energyshield-ai',
+    title: 'EnergyShield AI',
+    subtitle: 'Crude-Supply Disruption Planner · ET AI Hackathon 2026',
     year: 2026,
-    accent: '#14b8a6',
-    glyph: '🛒',
+    accent: '#a855f7',
+    glyph: '🛢',
     summary:
-      'Analyzed 100k+ multi-partner order records using advanced SQL CTEs and window functions to model order-to-delivery lead times and seller SLA compliance.',
+      'Models refinery-level crude shortfall across six Indian coastal refineries and uses linear programming to plan alternative sourcing and reserve releases.',
     description:
-      'Analyzed 100k+ multi-partner order records to uncover supply chain bottlenecks, delivery lead-time variations, and logistics cost drivers across diverse regional fulfillment centers. Constructed complex analytical queries using window functions and CTEs to model order-to-delivery lead times, freight-to-GMV ratios, and seller SLA compliance. Segmented delivery delays and carrier transit times to pinpoint root-causes for regional distribution hub allocation.',
+      'Built for the ET AI Hackathon 2026. Models refinery-level crude shortfall across six Indian coastal refineries during a Strait of Hormuz disruption scenario, and uses linear programming (PuLP/CBC) to plan alternative crude sourcing and strategic-reserve releases. Separates observed data from modelled assumptions in an evidence ledger.',
     metrics: [
-      { value: '100k+', label: 'Orders Analyzed' },
-      { value: 'CTEs', label: 'Window Functions' },
-      { value: 'PostgreSQL', label: 'Relational DB' },
-      { value: 'SLA Audit', label: 'Logistics Analytics' },
+      { value: '6', label: 'Refinery Nodes' },
+      { value: 'LP', label: 'Sourcing Plan' },
+      { value: 'FastAPI', label: 'Backend' },
+      { value: 'Hackathon', label: 'ET AI 2026' },
     ],
-    tech: ['PostgreSQL', 'SQL', 'Window Functions', 'CTEs', 'Supply Chain Analytics'],
-    repo: 'https://github.com/addaarrssh/olist-sql-commerce-analytics',
+    tech: ['Python', 'PuLP', 'FastAPI', 'React', 'TypeScript'],
+    repo: 'https://github.com/addaarrssh/energyshield-ai',
     demo: null,
   },
   {
     id: 'prahari',
     title: 'PRAHARI',
-    subtitle: 'Digital Fraud Intelligence Platform',
+    subtitle: 'Scam Detector · ET AI Hackathon 2026',
     year: 2026,
     accent: '#ef4444',
     glyph: '🛡',
     summary:
-      'Client-side scam detection engine combining character-trigram Naive Bayes with a weighted rule engine; selected among top standout projects at ET AI Hackathon 2026.',
+      'In-browser scam detector for English, Hindi and Hinglish combining a rule engine with a character-trigram Naive Bayes model; no data leaves the device.',
     description:
-      'Engineered PRAHARI for the ET AI Hackathon 2026: a client-side digital fraud detection engine combining character-trigram Naive Bayes with a weighted-signal rule engine covering 10+ fraud families in English, Hindi, and Hinglish. Evaluated using leave-one-out cross-validation (LOOCV) over authentic bank communication benchmarks with zero client data leakage.',
+      'Built for the ET AI Hackathon 2026: flags digital-arrest and other scam messages in English, Hindi and Hinglish, entirely inside the browser. Two independent detectors (a weighted rule engine and a character-trigram Naive Bayes model) explain each verdict by highlighting suspicious phrases, with explicit false-positive checks on legitimate bank and OTP messages.',
     metrics: [
-      { value: '10+', label: 'Fraud Families' },
-      { value: 'Dual Engine', label: 'Bayes + Rules' },
-      { value: 'LOOCV', label: 'Validation' },
-      { value: 'Top Project', label: 'ET AI Hackathon' },
+      { value: '3', label: 'Languages' },
+      { value: '2', label: 'Detection Engines' },
+      { value: '0', label: 'Data Uploaded' },
+      { value: 'Live', label: 'Demo' },
     ],
-    tech: ['JavaScript', 'Naive Bayes', 'NLP', 'ET AI Hackathon 2026'],
+    tech: ['JavaScript', 'Naive Bayes', 'NLP'],
     repo: 'https://github.com/addaarrssh/prahari',
     demo: 'https://addaarrssh.github.io/prahari/',
+  },
+  {
+    id: 'search-ranking',
+    title: 'Search Ranking Model',
+    subtitle: 'Learning-to-Rank on MSLR-WEB10K',
+    year: 2026,
+    accent: '#8b5cf6',
+    glyph: '🔍',
+    summary: 'XGBoost learning-to-rank model on the MSLR-WEB10K benchmark, reaching NDCG@10 0.558 on held-out queries.',
+    description:
+      'Built in two stages: a synthetic text version to learn the full ranking workflow (BM25, TF-IDF, relevance labels, ranking metrics), then an XGBoost ranker trained on the MSLR-WEB10K benchmark (111K training pairs) reaching NDCG@10 0.558 on held-out queries.',
+    metrics: [
+      { value: '0.558', label: 'NDCG@10' },
+      { value: '111K', label: 'Training Pairs' },
+      { value: 'MSLR', label: 'Benchmark' },
+      { value: 'XGBoost', label: 'Ranker' },
+    ],
+    tech: ['Python', 'XGBoost', 'BM25', 'Learning to Rank'],
+    repo: 'https://github.com/addaarrssh/search-ranking-model',
+    demo: null,
+  },
+  {
+    id: 'olist-sql',
+    title: 'E-commerce Logistics & SLA Analytics',
+    subtitle: 'PostgreSQL on 100K+ Olist Orders',
+    year: 2026,
+    accent: '#14b8a6',
+    glyph: '📦',
+    summary:
+      'Split delivery time into seller dispatch and carrier transit across 100K+ orders; most late deliveries came from interstate carrier transit.',
+    description:
+      'Analysed 100,000+ Olist orders in PostgreSQL. Split delivery time into seller dispatch and carrier transit using CTEs, found most late deliveries came from interstate carrier transit rather than seller delay, showed freight-to-order-value above 28% for far-off states versus 11% for local orders, and ranked corridors for forward-stocking hubs with window functions.',
+    metrics: [
+      { value: '100K+', label: 'Orders' },
+      { value: '28% vs 11%', label: 'Freight / Order Value' },
+      { value: 'CTEs', label: 'Window Functions' },
+      { value: 'PostgreSQL', label: 'Database' },
+    ],
+    tech: ['PostgreSQL', 'SQL', 'CTEs', 'Window Functions'],
+    repo: 'https://github.com/addaarrssh/olist-sql-commerce-analytics',
+    demo: null,
   },
 ]

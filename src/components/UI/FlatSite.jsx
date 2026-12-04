@@ -1,8 +1,11 @@
-import { useState } from 'react'
-import { ArrowUpRight, Check, Copy, Mail, MapPin, Monitor } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, Check, Copy, Download, Mail, MapPin, Monitor } from 'lucide-react'
 import {
   aboutParagraphs,
   education,
+  experience,
+  resumes,
+  competitionsAndLeadership,
   learningNow,
   principles,
   profile,
@@ -48,6 +51,13 @@ const GithubIcon = ({ size = 16 }) => (
 
 export default function FlatSite({ reason }) {
   const [copied, setCopied] = useState(false)
+
+  // The page scrolls inside its own container, so the browser's own jump to
+  // #resumes happens before React has rendered the target. Do it ourselves.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  }, [])
 
   const copyEmail = () => {
     // Rejects when the permission is denied; nothing here depends on it.
@@ -95,6 +105,23 @@ export default function FlatSite({ reason }) {
               <GithubIcon size={14} />
               <span>GitHub</span>
             </a>
+            <a
+              href={profile.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 rounded-full border border-black/12 px-4 py-2.5 text-[13px] font-medium transition active:scale-[0.98]"
+            >
+              <span>LinkedIn</span>
+            </a>
+            {reason === 'quick' && (
+              <a
+                href="/"
+                className="flex items-center gap-2 rounded-full border border-black/12 px-4 py-2.5 text-[13px] font-medium transition active:scale-[0.98]"
+              >
+                <Monitor size={14} />
+                <span>Enter the 3D room</span>
+              </a>
+            )}
           </div>
 
           <div className="mt-5 flex items-center gap-1.5 text-[12.5px] text-neutral-500">
@@ -114,6 +141,43 @@ export default function FlatSite({ reason }) {
             </div>
           ))}
         </div>
+
+        {/* ----------------------------------------------------- résumés */}
+        <Section title="Résumés" id="resumes" note="PDF, one page each">
+          <div className="grid gap-2 sm:grid-cols-3">
+            {resumes.map((r) => (
+              <a
+                key={r.id}
+                href={r.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group rounded-2xl border border-black/[0.08] bg-white p-4 transition hover:border-black/25"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[14px] font-semibold">{r.label}</span>
+                  <Download size={14} className="text-neutral-400 group-hover:text-neutral-800" />
+                </div>
+                <p className="mt-1.5 text-[12px] leading-snug text-neutral-500">{r.description}</p>
+              </a>
+            ))}
+          </div>
+        </Section>
+
+        {/* --------------------------------------------------- experience */}
+        <Section title="Experience">
+          <div className="rounded-2xl border border-black/[0.08] bg-white p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-[15px] font-semibold">{experience.title} · {experience.org}</h3>
+              <span className="font-mono text-[11px] text-neutral-500">{experience.period}</span>
+            </div>
+            <p className="mt-0.5 text-[12.5px] text-neutral-500">{experience.context} · {experience.location}</p>
+            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13.5px] leading-[1.6] text-neutral-700">
+              {['growth', 'pipeline', 'ai', 'mock', 'reports'].map((k) => (
+                <li key={k}>{experience.bullets[k]}</li>
+              ))}
+            </ul>
+          </div>
+        </Section>
 
         {/* ----------------------------------------------------- projects */}
         <Section title="Selected work" note={`${projects.length} projects`}>
@@ -140,12 +204,12 @@ export default function FlatSite({ reason }) {
                     <p className="mt-0.5 text-[12.5px] text-neutral-500">{p.subtitle}</p>
                   </div>
 
-                  {p.repo && (
+                  {(p.demo || p.repo) && (
                     <a
-                      href={p.repo}
+                      href={p.demo || p.repo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${p.title} on GitHub`}
+                      aria-label={`Open ${p.title}`}
                       className="shrink-0 rounded-lg border border-black/10 p-2 text-neutral-600"
                     >
                       <ArrowUpRight size={14} />
@@ -231,28 +295,17 @@ export default function FlatSite({ reason }) {
                 <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
                   {g.label}
                 </div>
-                <div className="space-y-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {g.skills.map((sk) => (
-                    <div key={sk.name} className="flex items-center gap-3">
-                      <span className="w-[150px] shrink-0 text-[12.5px] text-neutral-700">
-                        {sk.name}
-                      </span>
-                      <span className="h-1 flex-1 overflow-hidden rounded-full bg-black/[0.07]">
-                        <span
-                          className="block h-full rounded-full bg-neutral-800"
-                          style={{ width: `${sk.level}%` }}
-                        />
-                      </span>
-                    </div>
+                    <span key={sk.name} className="rounded-md bg-black/[0.05] px-2 py-1 text-[12px] text-neutral-700">
+                      {sk.name}
+                    </span>
                   ))}
                 </div>
               </div>
             ))}
           </div>
 
-          <p className="mt-4 text-[11.5px] italic text-neutral-500">
-            Levels are a self-assessed comfort rating, not a benchmark.
-          </p>
 
           <div className="mt-6">
             <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
@@ -287,6 +340,18 @@ export default function FlatSite({ reason }) {
           </div>
         </Section>
 
+        {/* -------------------------------------------------- achievements */}
+        <Section title="Competitions & leadership">
+          <ul className="space-y-2 text-[13.5px] leading-[1.6] text-neutral-700">
+            {competitionsAndLeadership.competitions.map((c) => (
+              <li key={c.title}><span className="font-semibold text-neutral-900">{c.title}:</span> {c.detail}</li>
+            ))}
+            {competitionsAndLeadership.leadership.map((l) => (
+              <li key={l.role}><span className="font-semibold text-neutral-900">{l.role}, {l.org}:</span> {l.detail}</li>
+            ))}
+          </ul>
+        </Section>
+
         {/* ------------------------------------------------------ timeline */}
         <Section title="Timeline">
           <div className="space-y-4 border-l border-black/10 pl-5">
@@ -307,7 +372,7 @@ export default function FlatSite({ reason }) {
           <p className="text-[13px] text-neutral-600">{profile.availability}</p>
 
           {/* Honest about what they are not seeing, and why. */}
-          {reason !== 'no-webgl' && (
+          {reason !== 'no-webgl' && reason !== 'quick' && (
             <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-black/[0.035] p-3.5">
               <Monitor size={15} className="mt-0.5 shrink-0 text-neutral-500" />
               <p className="text-[12px] leading-relaxed text-neutral-600">
@@ -327,9 +392,9 @@ export default function FlatSite({ reason }) {
   )
 }
 
-function Section({ title, note, children }) {
+function Section({ title, note, id, children }) {
   return (
-    <section className="mt-12">
+    <section id={id} className="mt-12 scroll-mt-6">
       <div className="mb-4 flex items-baseline justify-between border-b border-black/10 pb-2">
         <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em]">{title}</h2>
         {note && <span className="font-mono text-[10.5px] text-neutral-400">{note}</span>}
