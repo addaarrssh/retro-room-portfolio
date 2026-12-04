@@ -338,7 +338,7 @@ export const projects = [
     ],
     tech: ['Flask', 'pandas', 'SQLite', 'Render', 'GitHub Actions'],
     repo: null,
-    demo: 'https://addaarrssh.me/code-and-convey',
+    demo: 'https://codeandconvey.addaarrssh.me',
     resumeBullets: [
       "Designed, built and hosted the competition website for the Analytics & Consulting Club's ML challenge (predict product length from messy catalogue text, 1.5M records), and ran it live through the event.",
       'Wrote a Kaggle-style evaluator that scores each 500K-row submission instantly on a hidden test set (R², RMSE tie-break), with a public/private split so teams cannot overfit the leaderboard.',
