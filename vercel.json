@@ -1,8 +1,39 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/skywatch", "destination": "https://skywatch-ai-chi.vercel.app/skywatch/index.html" },
-    { "source": "/skywatch/", "destination": "https://skywatch-ai-chi.vercel.app/skywatch/index.html" },
-    { "source": "/skywatch/:path+", "destination": "https://skywatch-ai-chi.vercel.app/skywatch/:path+" }
+    {
+      "source": "/skywatch",
+      "destination": "https://skywatch-ai-chi.vercel.app/skywatch/index.html"
+    },
+    {
+      "source": "/skywatch/",
+      "destination": "https://skywatch-ai-chi.vercel.app/skywatch/index.html"
+    },
+    {
+      "source": "/skywatch/:path+",
+      "destination": "https://skywatch-ai-chi.vercel.app/skywatch/:path+"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/darkstore",
+      "destination": "https://dark-store-blitz-v2.onrender.com/",
+      "permanent": false
+    },
+    {
+      "source": "/dark-store",
+      "destination": "https://dark-store-blitz-v2.onrender.com/",
+      "permanent": false
+    },
+    {
+      "source": "/code-and-convey",
+      "destination": "https://code-and-convey-v2.onrender.com/",
+      "permanent": false
+    },
+    {
+      "source": "/codeandconvey",
+      "destination": "https://code-and-convey-v2.onrender.com/",
+      "permanent": false
+    }
   ]
 }

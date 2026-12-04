@@ -312,7 +312,7 @@ export const projects = [
     ],
     tech: ['Node.js', 'Server-Sent Events', 'CSS 3D', 'BFS route solver'],
     repo: 'https://github.com/addaarrssh/dark-store-blitz-v2',
-    demo: 'https://dark-store-blitz-v2.onrender.com/',
+    demo: 'https://addaarrssh.me/darkstore',
     resumeBullets: [
       'Designed the contest and built the platform, then hosted and monitored it live, offline, for student teams playing on their phones.',
       'Teams stock 24 products on a 10×10 warehouse grid under cold-chain, chemical and weight rules, then plan picking routes for timed orders; a shortest-path solver scores every route against the best possible one.',
@@ -338,7 +338,7 @@ export const projects = [
     ],
     tech: ['Flask', 'pandas', 'SQLite', 'Render', 'GitHub Actions'],
     repo: null,
-    demo: 'https://code-and-convey-v2.onrender.com/',
+    demo: 'https://addaarrssh.me/code-and-convey',
     resumeBullets: [
       "Designed, built and hosted the competition website for the Analytics & Consulting Club's ML challenge (predict product length from messy catalogue text, 1.5M records), and ran it live through the event.",
       'Wrote a Kaggle-style evaluator that scores each 500K-row submission instantly on a hidden test set (R², RMSE tie-break), with a public/private split so teams cannot overfit the leaderboard.',
