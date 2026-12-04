@@ -1,7 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/skywatch", "destination": "https://skywatch-ai-chi.vercel.app/skywatch/" },
-    { "source": "/skywatch/:path*", "destination": "https://skywatch-ai-chi.vercel.app/skywatch/:path*" }
+    { "source": "/skywatch", "destination": "https://skywatch-ai-chi.vercel.app/skywatch/index.html" },
+    { "source": "/skywatch/", "destination": "https://skywatch-ai-chi.vercel.app/skywatch/index.html" },
+    { "source": "/skywatch/:path+", "destination": "https://skywatch-ai-chi.vercel.app/skywatch/:path+" }
   ]
 }
