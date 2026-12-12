@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Instance, Instances, RoundedBox } from '@react-three/drei'
 import { CatmullRomCurve3, DoubleSide, Euler, MathUtils, MeshPhysicalMaterial, PlaneGeometry, Quaternion, RingGeometry, Vector3 } from 'three'
 import { DESK_TOP } from './layout'
+import HamsterPet from './HamsterPet'
 import { disks, hardware } from '../../data/portfolio'
 import { PaletteContext, paletteFor, usePalette } from './palette'
 import { surface, surfaceWithMaps } from './surfaces'
@@ -118,6 +119,9 @@ export default function RoomScene({
         <Keyboard />
         <Mouse />
         <DeskClutter onHoverProp={onHoverProp} />
+        <Suspense fallback={null}>
+          <HamsterPet onHoverProp={onHoverProp} />
+        </Suspense>
         <Plant />
       </group>
       {import.meta.env.DEV && <DevCameraOverride />}

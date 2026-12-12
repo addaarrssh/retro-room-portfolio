@@ -318,6 +318,7 @@ export default function App() {
          same instant: anyone who clicked beside the START button skipped the
          room entirely and landed at the monitor. */
       if (!entered) return
+      if (window.__hamsterConsumeClick && performance.now() < window.__hamsterConsumeClick) return
       if (e.target.closest?.('button, a, input, textarea')) return
 
       const travelled = Math.hypot(e.clientX - down.x, e.clientY - down.y)
