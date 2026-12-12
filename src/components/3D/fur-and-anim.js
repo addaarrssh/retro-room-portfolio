@@ -369,7 +369,8 @@ function createFurShellMaterial(layerNorm, uniforms = animUniforms) {
   // No alpha-to-coverage: strands are cut out with a surface-stable dither instead, which
   // looks identical in every browser and GPU (some do not honour coverage on the canvas).
 
-  mat.customProgramCacheKey = () => `peanut_shell_fur_v12_${layerNorm.toFixed(3)}`;
+  // uLayer is a uniform, so every shell can share ONE compiled shader program.
+  mat.customProgramCacheKey = () => 'peanut_shell_fur_v13';
 
   mat.onBeforeCompile = (shader) => {
     bindSharedUniforms(shader, uniforms);
@@ -571,10 +572,11 @@ export function createFurCoat(bodyMesh, options = {}) {
   const caster = options.shadowCaster ?? bodyMesh;
   caster.customDepthMaterial = createDeformDepthMaterial(options.uniforms ?? animUniforms);
 
-  /** quality 1 = every shell, 0.5 = every other shell (for slow GPUs). */
+  /** quality 1 = every shell, 0.5 = every other shell, <0.5 = every third shell (counted from outer). */
   furGroup.setQuality = (q) => {
-    const stepN = q >= 0.99 ? 1 : 2;
-    furGroup.children.forEach((s, i) => { s.visible = stepN === 1 || i % 2 === 1; });
+    const stepN = q >= 0.99 ? 1 : q >= 0.5 ? 2 : 3;
+    const n = furGroup.children.length;
+    furGroup.children.forEach((s, i) => { s.visible = (n - 1 - i) % stepN === 0; });
   };
 
   // Compatibility metadata for showcase.html HUD

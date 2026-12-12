@@ -402,6 +402,9 @@ export function coveGeometry({
   widthSegments = 2,
   colorFloor = '#e6e2da',
   colorTop = '#cfcac1',
+  falloff = 0.2,
+  falloffStart = 1.6,
+  falloffEnd = 6.5,
 } = {}) {
   /* The profile, sampled as {z, y, nz, ny} from the front edge of the floor,
      round the fillet, and up the wall. Normals point into the room. */
@@ -451,6 +454,8 @@ export function coveGeometry({
     for (let c = 0; c < cols; c++) {
       const i = r * cols + c
       const x = -width / 2 + (c / widthSegments) * width
+      const fx = Math.min(1, Math.max(0, (Math.abs(x) - falloffStart) / (falloffEnd - falloffStart)))
+      const k = 1 - falloff * fx * fx * (3 - 2 * fx)
 
       positions[i * 3] = x
       positions[i * 3 + 1] = p.y
@@ -463,9 +468,9 @@ export function coveGeometry({
       uvs[i * 2] = c / widthSegments
       uvs[i * 2 + 1] = r / (rows - 1)
 
-      colors[i * 3] = cf[0] + (ct[0] - cf[0]) * shade
-      colors[i * 3 + 1] = cf[1] + (ct[1] - cf[1]) * shade
-      colors[i * 3 + 2] = cf[2] + (ct[2] - cf[2]) * shade
+      colors[i * 3] = (cf[0] + (ct[0] - cf[0]) * shade) * k
+      colors[i * 3 + 1] = (cf[1] + (ct[1] - cf[1]) * shade) * k
+      colors[i * 3 + 2] = (cf[2] + (ct[2] - cf[2]) * shade) * k
     }
   }
 

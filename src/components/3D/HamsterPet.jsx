@@ -3,8 +3,12 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { DESK_TOP } from './layout'
+import { groundShadowTexture } from './textures'
+import { claimFor, claimPress } from './clickGuard'
+import { deskHeightAt, onDeskSlab, resolveDesk, resolveFloor } from './petObstacles'
+import { onRoom } from './roomEvents'
+import { TOUCH } from '../../hooks/useDevice'
 import {
-  DEFAULT_FUR_COUNT,
   animUniforms,
   applyBodyFurShader,
   configurePeanut,
@@ -14,7 +18,9 @@ import {
 } from './fur-and-anim'
 
 let audioCtx = null
+let squeakMuted = true
 function playSqueak(pitch = 1) {
+  if (squeakMuted) return
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)()
     const t = audioCtx.currentTime
@@ -47,23 +53,33 @@ function makeHeartTexture() {
   return new THREE.CanvasTexture(c)
 }
 
-const DESK_BOUNDS = { minX: -1.04, maxX: 1.04, minZ: -0.48, maxZ: 0.52 }
-const GROUND_BOUNDS = { minX: -2.2, maxX: 2.2, minZ: -0.6, maxZ: 2.1 }
 const DESK_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), -DESK_TOP)
 const GROUND_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
 const _hitPt = new THREE.Vector3()
 
 export default function HamsterPet({
-  position = [-0.55, 0, 0.68],
+  position = [-0.55, 0, 0.86],
   baseYaw = 0.42,
   scale = 0.16,
   onHoverProp,
+  enabled = true,
+  muted = true,
+  sleepy = false,
 }) {
   const gltf = useGLTF('/models/peanut-hamster.glb')
   const outerRef = useRef()
   const pivotRef = useRef()
   const fxGroupRef = useRef()
   const ringRef = useRef()
+  const blobRef = useRef()
+  const holdRef = useRef(0)
+  const heldSeedRef = useRef(false)
+  const live = useRef({ enabled, sleepy })
+  live.current = { enabled, sleepy }
+
+  useEffect(() => {
+    squeakMuted = muted
+  }, [muted])
 
   const stRef = useRef({
     t: 0,
@@ -97,26 +113,36 @@ export default function HamsterPet({
     rearT: 0,
     shakeT: 0,
     nextIdleTrick: 7.0,
+    sleep: 0,
+    calmT: 0,
+    breathPhase: 0,
+    lookT: 0,
+    lookYaw: 0,
+    furQ: -1,
     hearts: [],
     seeds: [],
   })
 
   const heartTex = useMemo(() => makeHeartTexture(), [])
+  const blobTex = useMemo(() => groundShadowTexture({ size: 128, strength: 0.9, falloff: 2 }), [])
   const seedGeo = useMemo(() => new THREE.SphereGeometry(0.055, 14, 10), [])
   const seedMat = useMemo(
     () => new THREE.MeshStandardMaterial({ color: 0x3b2f2a, roughness: 0.55 }),
     []
   )
 
-  const { model, boxMinY, furMesh } = useMemo(() => {
+  const { model, boxMinY, furMesh, whiskers } = useMemo(() => {
     const cloned = gltf.scene.clone(true)
     let bodyMesh = null
     let furBase = null
+    const whiskers = []
 
     cloned.traverse((obj) => {
       if (!obj.isMesh) return
       obj.raycast = () => {}
-      obj.castShadow = true
+      // StaticShadows freezes the shadow map, so a moving caster leaves a ghost shadow.
+      // Peanut uses a dynamic contact blob shadow instead.
+      obj.castShadow = false
       obj.receiveShadow = true
       if (obj.name.startsWith('Whisker_') || obj.material?.name === 'PeanutWhiskerMat') {
         obj.material = new THREE.MeshStandardMaterial({
@@ -125,12 +151,11 @@ export default function HamsterPet({
           transparent: true,
           opacity: 0.88,
         })
-        obj.castShadow = false
         obj.receiveShadow = false
+        whiskers.push(obj)
       } else if (obj.name === 'FurBase') {
         furBase = obj
-        obj.receiveShadow = false
-        obj.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
+        obj.visible = false
       } else if (obj.geometry?.attributes?.color && (obj.name === 'Body' || obj.material?.name === 'PeanutFurMat')) {
         ensureFurAttribute(obj.geometry)
         obj.material = applyBodyFurShader(obj.material)
@@ -146,18 +171,17 @@ export default function HamsterPet({
         count: 10,
         receiveShadow: false,
         shellGeometry: furBase ? furBase.geometry : null,
-        shadowCaster: furBase,
       })
       furMesh.raycast = () => {}
-      if (furBase) bodyMesh.castShadow = false
       bodyMesh.parent.add(furMesh)
     }
 
     const box = new THREE.Box3().setFromObject(cloned)
-    return { model: cloned, boxMinY: box.min.y, furMesh }
+    return { model: cloned, boxMinY: box.min.y, furMesh, whiskers }
   }, [gltf])
 
   useEffect(() => {
+    if (!enabled) return undefined
     function placeDown() {
       const st = stRef.current
       if (!st.carrying) return
@@ -171,12 +195,16 @@ export default function HamsterPet({
       document.body.style.cursor = st.hovered ? 'pointer' : 'auto'
       onHoverProp?.(
         st.hovered
-          ? { label: 'Peanut 🐹', hint: 'Click to pet · Right-click for seed · Press C to carry' }
+          ? {
+              label: 'Peanut 🐹',
+              hint: TOUCH ? 'Tap to pet · Hold for a seed' : 'Click to pet · Right-click for seed · Press C to carry',
+            }
           : null
       )
     }
 
     function onKeyDown(e) {
+      if (e.repeat) return
       const tag = e.target?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return
       if (e.key === 'c' || e.key === 'C') {
@@ -192,6 +220,9 @@ export default function HamsterPet({
           st.z = 0
           st.roamGoal = null
           st.rearT = 0
+          st.calmT = 0
+          st.seeds.forEach((s) => fxGroupRef.current?.remove(s.m))
+          st.seeds.length = 0
           playSqueak(1.28)
           document.body.style.cursor = 'grabbing'
           onHoverProp?.({
@@ -217,7 +248,7 @@ export default function HamsterPet({
       if (e.button !== 0) return
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return
       justPlacedUntil = performance.now() + 300
-      window.__hamsterConsumeClick = justPlacedUntil
+      claimFor(300)
       placeDown()
     }
     function onClickCapture(e) {
@@ -236,18 +267,36 @@ export default function HamsterPet({
       window.removeEventListener('pointerup', onPointerUp, true)
       window.removeEventListener('click', onClickCapture, true)
       stRef.current.carrying = false
-      window.__hamsterConsumeClick = 0
       document.body.style.cursor = 'auto'
     }
-  }, [scale, onHoverProp])
+  }, [scale, onHoverProp, enabled])
+
+  useEffect(
+    () =>
+      onRoom((type, p) => {
+        const st = stRef.current
+        if (type !== 'lamp' || st.carrying) return
+        st.calmT = 0
+        st.rearT = 1.4
+        st.twitchT = 0.28
+        st.lookT = 1.6
+        let a = Math.atan2(p.x - (st.anchorX + st.x), p.z - (st.anchorZ + st.z)) - st.yaw
+        while (a > Math.PI) a -= Math.PI * 2
+        while (a < -Math.PI) a += Math.PI * 2
+        st.lookYaw = THREE.MathUtils.clamp(a, -0.6, 0.6)
+      }),
+    []
+  )
 
   useEffect(() => {
     return () => {
+      clearTimeout(holdRef.current)
       heartTex.dispose()
+      blobTex.dispose()
       seedGeo.dispose()
       seedMat.dispose()
     }
-  }, [heartTex, seedGeo, seedMat])
+  }, [heartTex, blobTex, seedGeo, seedMat])
 
   function spawnHearts(n = 5) {
     if (!fxGroupRef.current) return
@@ -280,9 +329,13 @@ export default function HamsterPet({
 
   function handlePet(e) {
     e.stopPropagation()
-    window.__hamsterConsumeClick = performance.now() + 300
+    if (heldSeedRef.current) {
+      heldSeedRef.current = false
+      return
+    }
     const st = stRef.current
-    if (st.carrying) return
+    if (st.carrying || !live.current.enabled) return
+    st.calmT = 0
     if (st.hopY === 0) st.vy = 0.50
     st.wiggleT = 0.85
     spawnHearts(5)
@@ -292,7 +345,8 @@ export default function HamsterPet({
   function handleSeed(e) {
     e.stopPropagation()
     e.nativeEvent?.preventDefault?.()
-    if (stRef.current.carrying) return
+    if (stRef.current.carrying || !live.current.enabled) return
+    stRef.current.calmT = 0
     dropSeed()
   }
 
@@ -302,7 +356,7 @@ export default function HamsterPet({
     st.t += dt
     animUniforms.uTime.value = st.t
 
-    // Carry mode: follow raycast onto table (DESK_TOP) or ground (0)
+    // Carry mode: follow raycast onto table (DESK_TOP) or ground (0), respecting obstacles
     if (st.carrying) {
       rootState.raycaster.setFromCamera(rootState.pointer, rootState.camera)
       const ray = rootState.raycaster.ray
@@ -311,24 +365,22 @@ export default function HamsterPet({
       let targetZ = st.anchorZ
       let found = false
 
-      if (ray.intersectPlane(DESK_PLANE, _hitPt)) {
-        if (
-          _hitPt.x >= DESK_BOUNDS.minX &&
-          _hitPt.x <= DESK_BOUNDS.maxX &&
-          _hitPt.z >= DESK_BOUNDS.minZ &&
-          _hitPt.z <= DESK_BOUNDS.maxZ
-        ) {
-          targetX = _hitPt.x
-          targetZ = _hitPt.z
-          hitSurfaceY = DESK_TOP
+      if (ray.intersectPlane(DESK_PLANE, _hitPt) && onDeskSlab(_hitPt.x, _hitPt.z)) {
+        const p = resolveDesk(_hitPt.x, _hitPt.z)
+        if (p) {
+          targetX = p.x
+          targetZ = p.z
+          hitSurfaceY = DESK_TOP + deskHeightAt(p.x, p.z)
           found = true
         }
-      }
-      if (!found && ray.intersectPlane(GROUND_PLANE, _hitPt)) {
-        targetX = THREE.MathUtils.clamp(_hitPt.x, GROUND_BOUNDS.minX, GROUND_BOUNDS.maxX)
-        targetZ = THREE.MathUtils.clamp(_hitPt.z, GROUND_BOUNDS.minZ, GROUND_BOUNDS.maxZ)
-        hitSurfaceY = 0
-        found = true
+      } else if (ray.intersectPlane(GROUND_PLANE, _hitPt)) {
+        const p = resolveFloor(_hitPt.x, _hitPt.z)
+        if (p) {
+          targetX = p.x
+          targetZ = p.z
+          hitSurfaceY = 0
+          found = true
+        }
       }
 
       if (found) {
@@ -341,6 +393,9 @@ export default function HamsterPet({
       const hoverLift = 0.055 + Math.sin(st.t * 6) * 0.008
       st.anchorY += (st.targetSurfaceY + hoverLift - st.anchorY) * Math.min(1, dt * 14)
     } else {
+      if (st.targetSurfaceY >= DESK_TOP - 0.05) {
+        st.targetSurfaceY = DESK_TOP + deskHeightAt(st.anchorX + st.x, st.anchorZ + st.z)
+      }
       st.anchorY += (st.targetSurfaceY - st.anchorY) * Math.min(1, dt * 14)
     }
 
@@ -349,10 +404,21 @@ export default function HamsterPet({
 
     if (outerRef.current) {
       outerRef.current.position.set(st.anchorX, st.anchorY, st.anchorZ)
-    }
-    if (furMesh?.setQuality && outerRef.current) {
       const camDist = rootState.camera.position.distanceTo(outerRef.current.position)
-      furMesh.setQuality(camDist > 2.0 ? 0.5 : 1)
+      const q = camDist > 4 ? 0.3 : camDist > 2 ? 0.5 : 1
+      if (q !== st.furQ) {
+        st.furQ = q
+        furMesh?.setQuality?.(q)
+        for (const w of whiskers) w.visible = q === 1
+      }
+    }
+    if (blobRef.current) {
+      const lift = st.hopY + Math.max(0, st.anchorY - st.targetSurfaceY)
+      const s = (st.curScale / 0.16) * (1 + lift * 3)
+      blobRef.current.position.set(st.x, st.targetSurfaceY - st.anchorY + 0.004, st.z)
+      blobRef.current.rotation.z = st.yaw
+      blobRef.current.scale.set(0.75 * s, 1.15 * s, 1)
+      blobRef.current.material.opacity = 0.55 / (1 + lift * 16)
     }
     if (ringRef.current) {
       ringRef.current.visible = st.carrying
@@ -385,7 +451,7 @@ export default function HamsterPet({
       if (landedSeed) {
         targetX = landedSeed.m.position.x
         targetZ = landedSeed.m.position.z
-      } else if (st.hovered) {
+      } else if (st.hovered || st.sleep > 0.3) {
         st.roamGoal = null
       } else if (st.roamGoal) {
         targetX = st.roamGoal.x
@@ -394,10 +460,10 @@ export default function HamsterPet({
         st.roamWait -= dt
         if (st.roamWait <= 0) {
           const isDesk = st.targetSurfaceY >= DESK_TOP - 0.05
-          st.roamGoal = {
-            x: (Math.random() - 0.5) * (isDesk ? 0.10 : 0.24),
-            z: (Math.random() - 0.5) * (isDesk ? 0.08 : 0.18),
-          }
+          const gx = st.anchorX + (Math.random() - 0.5) * (isDesk ? 0.10 : 0.24)
+          const gz = st.anchorZ + (Math.random() - 0.5) * (isDesk ? 0.08 : 0.18)
+          const p = isDesk ? resolveDesk(gx, gz) : resolveFloor(gx, gz)
+          st.roamGoal = p ? { x: p.x - st.anchorX, z: p.z - st.anchorZ } : null
           st.roamWait = 3.5 + Math.random() * 4.5
         }
       }
@@ -467,9 +533,16 @@ export default function HamsterPet({
       animUniforms.uPawLift.value.multiplyScalar(Math.max(0, 1 - dt * 8))
     }
 
+    // Evening: after six calm seconds he dozes off; any attention wakes him.
+    const busy = st.carrying || st.hovered || walking || st.seeds.length > 0 || st.wiggleT > 0 || st.lookT > 0
+    st.calmT = busy || !live.current.sleepy ? 0 : st.calmT + dt
+    const sleepGoal = st.calmT > 6 ? 1 : 0
+    st.sleep += (sleepGoal - st.sleep) * Math.min(1, dt * (sleepGoal ? 0.8 : 5))
+    animUniforms.uEarL.value = animUniforms.uEarR.value = st.sleep * 0.55
+
     // Occasional cute idle stand-up or fur shake
     st.nextIdleTrick -= dt
-    if (st.nextIdleTrick <= 0 && !walking && st.seeds.length === 0) {
+    if (st.nextIdleTrick <= 0 && !walking && st.seeds.length === 0 && st.sleep < 0.1) {
       if (Math.random() < 0.55) st.rearT = 1.8
       else st.shakeT = 0.75
       st.nextIdleTrick = 9.0 + Math.random() * 8.0
@@ -497,16 +570,25 @@ export default function HamsterPet({
       )
     }
 
-    // Breathing
-    animUniforms.uBreath.value = Math.sin(st.t * 2.8) * 0.5 + 0.5
+    // Breathing (slower when asleep, no phase jump)
+    st.breathPhase += dt * (2.8 - 1.5 * st.sleep)
+    animUniforms.uBreath.value = Math.sin(st.breathPhase) * 0.5 + 0.5
 
-    // Pointer tracking
+    // Pointer tracking + lamp look + sleep droop
     let targetYaw = rootState.pointer.x * 0.32
     let targetPitch = -rootState.pointer.y * 0.16
     let targetTilt = -rootState.pointer.x * 0.12 + Math.sin(st.t * 0.65) * 0.04
     if (st.seeds[0]) {
       targetPitch = 0.25
     }
+    if (st.lookT > 0) {
+      st.lookT -= dt
+      targetYaw = st.lookYaw
+      targetPitch = -0.12
+    }
+    targetYaw *= 1 - st.sleep
+    targetPitch = targetPitch * (1 - st.sleep) + 0.2 * st.sleep
+    targetTilt = targetTilt * (1 - st.sleep) + 0.1 * st.sleep
     const k = Math.min(1, dt * 6)
     st.curYaw += (targetYaw - st.curYaw) * k
     st.curPitch += (targetPitch - st.curPitch) * k
@@ -515,8 +597,8 @@ export default function HamsterPet({
     animUniforms.uHeadPitch.value = st.curPitch
     animUniforms.uHeadTilt.value = st.curTilt
 
-    // Nose sniff (extra active when hovering or around seeds)
-    const sniffing = st.hovered || st.carrying || Math.sin(st.t * 0.85) > 0.2 || st.seeds.length > 0
+    // Nose sniff (extra active when hovering or around seeds, calm when asleep)
+    const sniffing = st.sleep < 0.5 && (st.hovered || st.carrying || Math.sin(st.t * 0.85) > 0.2 || st.seeds.length > 0)
     animUniforms.uNoseSniff.value = sniffing ? Math.max(0, Math.sin(st.t * 26)) : 0
 
     // Ear twitch
@@ -541,7 +623,7 @@ export default function HamsterPet({
       st.nextBlink = 2.2 + Math.random() * 3.0
     }
     st.blinkT -= dt
-    const blinkAmount = st.blinkT > 0 ? Math.sin((st.blinkT / 0.14) * Math.PI) : 0
+    const blinkAmount = Math.max(st.blinkT > 0 ? Math.sin((st.blinkT / 0.14) * Math.PI) : 0, st.sleep)
     animUniforms.uBlink.value = blinkAmount
 
     updateFacialParts(model, {
@@ -594,18 +676,32 @@ export default function HamsterPet({
         position={[0, 0.08, 0]}
         onPointerDown={(e) => {
           e.stopPropagation()
-          window.__hamsterConsumeClick = performance.now() + 300
+          claimPress()
+          if (e.pointerType === 'touch') {
+            clearTimeout(holdRef.current)
+            holdRef.current = setTimeout(() => {
+              if (stRef.current.carrying || !live.current.enabled) return
+              heldSeedRef.current = true
+              stRef.current.calmT = 0
+              dropSeed()
+            }, 450)
+          }
         }}
+        onPointerUp={() => clearTimeout(holdRef.current)}
         onClick={handlePet}
         onContextMenu={handleSeed}
         onPointerOver={(e) => {
+          if (!live.current.enabled) return
           e.stopPropagation()
           stRef.current.hovered = true
           document.body.style.cursor = stRef.current.carrying ? 'grabbing' : 'pointer'
           onHoverProp?.(
             stRef.current.carrying
-              ? { label: 'Carrying Peanut 🐹', hint: 'Move over table or ground · Click or press C to place' }
-              : { label: 'Peanut 🐹', hint: 'Click to pet · Right-click for seed · Press C to carry' }
+              ? { label: 'Carrying Peanut 🐹', hint: 'Move mouse over table or ground · Click or press C to place' }
+              : {
+                  label: 'Peanut 🐹',
+                  hint: TOUCH ? 'Tap to pet · Hold for a seed' : 'Click to pet · Right-click for seed · Press C to carry',
+                }
           )
         }}
         onPointerOut={() => {
@@ -619,6 +715,10 @@ export default function HamsterPet({
         <sphereGeometry args={[0.14, 12, 10]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
+      <mesh ref={blobRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2} raycast={() => null}>
+        <planeGeometry args={[0.46, 0.46]} />
+        <meshBasicMaterial map={blobTex} transparent depthWrite={false} opacity={0.55} />
+      </mesh>
       <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
         <ringGeometry args={[0.065, 0.088, 32]} />
         <meshBasicMaterial color="#e8a862" transparent opacity={0.65} depthWrite={false} />
@@ -627,3 +727,5 @@ export default function HamsterPet({
     </group>
   )
 }
+
+useGLTF.preload('/models/peanut-hamster.glb')

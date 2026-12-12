@@ -1,9 +1,11 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Instance, Instances, RoundedBox } from '@react-three/drei'
 import { CatmullRomCurve3, DoubleSide, Euler, MathUtils, MeshPhysicalMaterial, PlaneGeometry, Quaternion, RingGeometry, Vector3 } from 'three'
 import { DESK_TOP } from './layout'
 import HamsterPet from './HamsterPet'
+import DeskLampLux from './DeskLampLux'
+import CoffeeSteam from './CoffeeSteam'
 import { disks, hardware } from '../../data/portfolio'
 import { PaletteContext, paletteFor, usePalette } from './palette'
 import { surface, surfaceWithMaps } from './surfaces'
@@ -56,19 +58,19 @@ import {
 
 
 
-export default function RoomScene({
+function RoomScene({
   viewState,
   appearance = 'LIGHT',
+  onToggleAppearance,
   lampOn = true,
   pcPower = true,
   onToggleLamp,
   onTogglePcPower,
-  /* MODERN | RETRO. Drives the era switch on the desk; DeskClutter renders the
-     rocker and the sticky note that toggle it. */
   era = 'MODERN',
   onToggleEra,
   onOpenApp,
   onHoverProp,
+  muted = true,
 }) {
   const palette = paletteFor(appearance)
   const canInteract = viewState === 'ROOM'
@@ -119,8 +121,20 @@ export default function RoomScene({
         <Keyboard />
         <Mouse />
         <DeskClutter onHoverProp={onHoverProp} />
+        <DeskLampLux
+          on={appearance === 'DARK'}
+          enabled={canInteract}
+          onToggle={onToggleAppearance}
+          onHoverProp={onHoverProp}
+        />
+        <CoffeeSteam strength={appearance === 'DARK' ? 0.55 : 0.25} />
         <Suspense fallback={null}>
-          <HamsterPet onHoverProp={onHoverProp} />
+          <HamsterPet
+            onHoverProp={onHoverProp}
+            enabled={canInteract}
+            muted={muted}
+            sleepy={appearance === 'DARK'}
+          />
         </Suspense>
         <Plant />
       </group>
@@ -128,6 +142,8 @@ export default function RoomScene({
     </PaletteContext.Provider>
   )
 }
+
+export default memo(RoomScene)
 
 /* Dev-only inspection hook: set window.__camOverride = { pos, look, fov } from
    the console (or a screenshot script) to frame a prop up close. Runs after
@@ -194,6 +210,7 @@ function Shell() {
         // rounded-over box corner, which is the thing being avoided.
         radius: 2.6,
         arcSegments: 32,
+        widthSegments: 68,
         colorFloor: P.sweepFloor,
         colorTop: P.sweepTop,
       }),
@@ -281,13 +298,19 @@ const PLANT_POS = [-1.78, 0, -0.2]
 function Desk() {
   const P = usePalette()
   const wood = useMemo(() => woodTexture(P.deskWood, P.deskWoodDark), [P.deskWood, P.deskWoodDark])
-  const deskWear = useMemo(() => deskWearTexture(), [])
+  const topWood = useMemo(() => {
+    const t = wood.clone()
+    t.repeat.set(1 / DESK_W, 1 / DESK_D)
+    t.offset.set(0.005, 0.157)
+    t.needsUpdate = true
+    return t
+  }, [wood])
   useEffect(() => {
     return () => {
       wood.dispose()
-      deskWear.dispose()
+      topWood.dispose()
     }
-  }, [wood, deskWear])
+  }, [wood, topWood])
 
   /* The desk is three parts, the way a good one is actually built: a thick
      slab, a drawer pedestal that carries its right end, and a steel sled leg
@@ -308,7 +331,7 @@ function Desk() {
       {/* Top slab. `color` stays WHITE: map and color multiply, and the wood
           texture is already drawn in the palette's own colours. */}
       <RoundedBox args={[DESK_W, 0.055, DESK_D]} radius={0.012} smoothness={5} position={[0, DESK_TOP - 0.0275, 0]} castShadow receiveShadow>
-        <meshPhysicalMaterial map={wood} roughnessMap={deskWear} color="#ffffff" {...surfaceWithMaps('lacqueredWood')} />
+        <meshPhysicalMaterial {...surfaceWithMaps('lacqueredWood')} map={topWood} color="#ffffff" />
       </RoundedBox>
 
       {/* Steel apron, inset under the slab. The shadow gap it leaves is what

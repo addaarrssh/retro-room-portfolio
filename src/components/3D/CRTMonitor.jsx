@@ -112,6 +112,8 @@ const ALUMINIUM = '#d5d7da'
    miss and hard to place.
    ========================================================================== */
 
+const NO_RAYCAST = () => null
+
 export default function CRTMonitor({
   viewState,
   onClick,
@@ -198,7 +200,7 @@ export default function CRTMonitor({
     }
 
     if (bezelRef.current) {
-      const target = hovered && interactive ? 0.35 : 0.0
+      const target = hovered && interactive ? (era === 'RETRO' ? 0.1 : 0.35) : 0.0
       bezelRef.current.material.emissiveIntensity = MathUtils.lerp(
         bezelRef.current.material.emissiveIntensity,
         target,
@@ -220,7 +222,7 @@ export default function CRTMonitor({
          onto the panel is that you can READ it from the desk. A lit CRT does
          bloom, but it blooms around the edges of bright pixels — it does not
          erase the image. */
-      const target = isZoomed ? 0.1 : 0.18
+      const target = appearance === 'LIGHT' ? 0.05 : isZoomed ? 0.1 : 0.22
       haloRef.current.material.opacity = MathUtils.lerp(haloRef.current.material.opacity, target, k)
     }
     if (glowLightRef.current) {
@@ -309,6 +311,8 @@ export default function CRTMonitor({
                   it the case reads as unglazed pottery. */}
             <meshPhysicalMaterial
               color="#ddd8cc"
+              emissive="#fff1d8"
+              emissiveIntensity={0}
               roughness={0.62}
               roughnessMap={casePlastic}
               clearcoat={0.28}
@@ -602,6 +606,7 @@ export default function CRTMonitor({
             overflow: 'hidden',
             borderRadius: '6px',
             opacity: 1,
+            willChange: isZooming ? 'transform' : 'auto',
             pointerEvents: isZoomed ? 'auto' : 'none',
           }}
         >
@@ -633,7 +638,7 @@ export default function CRTMonitor({
       <mesh
         ref={haloRef}
         position={[0, SCREEN.y, PANEL_FACE_Z - 0.02 - CASING_DEPTH]}
-        {...(isZoomed ? noRaycast : {})}
+        raycast={NO_RAYCAST}
       >
         <planeGeometry args={[SCREEN.w * 1.55, SCREEN.h * 1.65]} />
         <meshBasicMaterial

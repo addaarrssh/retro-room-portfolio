@@ -293,6 +293,7 @@ export default function CameraRig({ viewState, entered = true }) {
       o.y = e.clientY
     }
     const move = (e) => {
+      if (e.pointerType === 'mouse' && o.id === null) o.touch = false
       if (e.pointerId !== o.id) return
       if (viewRef.current !== 'ROOM') return
       o.goalYaw = Math.min(ORBIT_YAW_MAX, Math.max(-ORBIT_YAW_MAX, o.goalYaw - (e.clientX - o.x) * ORBIT_SPEED))
@@ -415,9 +416,13 @@ export default function CameraRig({ viewState, entered = true }) {
          first free frame. */
       if (f.kind !== 'in') {
         const now = performance.now() / 1000
-        camera.position.x += floatAxis(FLOAT.x, now) * eased
-        camera.position.y += floatAxis(FLOAT.y, now) * eased
+        const fx = floatAxis(FLOAT.x, now) * eased
+        const fy = floatAxis(FLOAT.y, now) * eased
+        camera.position.x += fx
+        camera.position.y += fy
         camera.position.z += floatAxis(FLOAT.z, now) * eased
+        f.target.x += fx * 0.4
+        f.target.y += fy * 0.4
       }
       camera.lookAt(f.target)
 
