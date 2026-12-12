@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { memo, Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor, Preload } from '@react-three/drei'
 import {
@@ -16,7 +16,7 @@ import CameraRig, { VIEWS } from './CameraRig'
 import RoomScene from './RoomScene'
 import CRTMonitor from './CRTMonitor'
 import WorldCursor from './WorldCursor'
-import { COMPACT } from '../../hooks/useDevice'
+import { COMPACT, TOUCH } from '../../hooks/useDevice'
 
 /* ==========================================================================
    SceneCanvas — renderer setup, lighting rig and post.
@@ -56,25 +56,25 @@ const LIGHTING = {
     hemi: ['#ffffff', '#b8bdcc', 0.12],
     keyI: 3.6,
     envI: 0.3,
-    rimI: 0.35,
+    rimI: 0.9,
     exposure: 1.0,
-    bloom: 0.15,
-    bloomThreshold: 0.85,
-    vignette: 0.26,
+    bloom: 0.22,
+    bloomThreshold: 1.0,
+    vignette: 0.18,
     contrast: 0.1,
   },
   DARK: {
     background: '#0b0b0c',
     fog: ['#0b0b0c', 7, 20],
     ambient: '#9aa0c0',
-    ambientI: 0.16,
+    ambientI: 0.1,
     hemi: ['#3a3850', '#12101a', 0.14],
-    keyI: 1.7,
-    envI: 0.5,
-    rimI: 0.8,
+    keyI: 0.7,
+    envI: 0.35,
+    rimI: 0.6,
     exposure: 1.05,
-    bloom: 0.6,
-    bloomThreshold: 0.72,
+    bloom: 0.5,
+    bloomThreshold: 0.8,
     vignette: 0.55,
     contrast: 0.12,
   },
@@ -105,7 +105,96 @@ const DEV_MSAA = DEV_Q.get('msaa')
 const AO_ON = DEV_Q.get('ao') === '1'
 const DEV_DPR = DEV_Q.get('dpr')
 
+const StudioEnvironment = memo(function StudioEnvironment({ isLight, envI }) {
+  return (
+    <Environment resolution={256} frames={1} background={false} environmentIntensity={envI}>
+      <Lightformer
+        intensity={isLight ? 1.0 : 2.4}
+        color={isLight ? '#fff2df' : '#ffb057'}
+        position={[-1.2, 1.6, 0.4]}
+        scale={[1.2, 1.2, 1]}
+      />
+      <Lightformer
+        intensity={1.6}
+        color="#dfe4ec"
+        position={[3.2, 1.8, 0.2]}
+        rotation={[0, -Math.PI / 2, 0]}
+        scale={[2, 1.6, 1]}
+      />
+      <Lightformer
+        intensity={1.1}
+        color="#8ad9ff"
+        position={[0, 1.3, 1.2]}
+        scale={[1.6, 1.1, 1]}
+      />
+      <Lightformer
+        intensity={isLight ? 2.2 : 0.5}
+        color={isLight ? '#ffffff' : '#2a2438'}
+        position={[0, 4, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={[8, 8, 1]}
+      />
+      <Lightformer
+        intensity={isLight ? 3 : 0.6}
+        color="#ffffff"
+        position={[-4, 2.2, 2]}
+        target={[0, 1, 0]}
+        scale={[1.2, 5, 1]}
+      />
+      <Lightformer
+        intensity={isLight ? 0.5 : 0.15}
+        color="#e9c9a2"
+        position={[0, -1.5, 0]}
+        target={[0, 1, 0]}
+        scale={[8, 8, 1]}
+      />
+    </Environment>
+  )
+})
+
+const PostFX = memo(function PostFX({ L, zoomed }) {
+  return (
+    <EffectComposer multisampling={DEV_MSAA ? Number(DEV_MSAA) : 0} enableNormalPass={false}>
+      {AO_ON && <N8AO
+        aoRadius={0.22}
+        distanceFalloff={0.6}
+        intensity={zoomed ? 1.2 : 2.4}
+        quality="performance"
+        halfRes
+        depthAwareUpsampling
+        color="#1a140f"
+      />}
+      {!FX_OFF.includes('bloom') && <Bloom
+        intensity={zoomed ? Math.min(0.28, L.bloom) : L.bloom}
+        luminanceThreshold={zoomed ? 0.9 : L.bloomThreshold}
+        luminanceSmoothing={0.3}
+        kernelSize={KernelSize.SMALL}
+        mipmapBlur
+      />}
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <BrightnessContrast brightness={0.0} contrast={zoomed ? 0.02 : L.contrast} />
+      <Vignette eskil={false} offset={0.32} darkness={zoomed ? 0.3 : L.vignette} />
+      <SMAA />
+    </EffectComposer>
+  )
+})
+
+function SnapshotBridge({ snapRef }) {
+  const advance = useThree((s) => s.advance)
+  const gl = useThree((s) => s.gl)
+  useEffect(() => {
+    if (!snapRef) return undefined
+    snapRef.current = () => {
+      advance(performance.now())
+      return gl.domElement
+    }
+    return () => { snapRef.current = null }
+  }, [snapRef, advance, gl])
+  return null
+}
+
 export default function SceneCanvas({
+  snapRef,
   viewState,
   appearance = 'LIGHT',
   era = 'MODERN',
@@ -149,19 +238,10 @@ export default function SceneCanvas({
      this scene used to arrive as a black screen, and the room without it is
      the same room. Their pixel ratio is capped at 1.5: enough that edges are
      clean on a 3x panel, and about half the pixels of dpr 2. */
-  const [low, setLow] = useState(PIN_TIER ? PIN_TIER === 'low' : COMPACT)
-  /* A phone that still cannot hold the frame rate gives up resolution next:
-     fill rate is the whole cost once the post stack is gone. */
+  const [tier, setTier] = useState(PIN_TIER ? (PIN_TIER === 'low' ? 0 : 2) : COMPACT ? 0 : TOUCH ? 1 : 2)
+  const low = tier === 0
   const [phoneDpr, setPhoneDpr] = useState(1.5)
 
-  /* SEATED AND STILL. Once the camera has landed at the desk nothing in the
-     3D scene moves: the shot is locked and the only thing changing is the DOM
-     desktop on the glass. Rendering the whole room sixty times a second behind
-     it is the single largest cost on the page, and it is spent exactly while
-     the visitor is scrolling and reading, which is when a dropped frame is
-     most visible. So a moment after landing the loop drops to on-demand: a
-     frame is drawn only when something asks for one (a prop change, a resize).
-     The delay lets the monitor's glow and the post settle before it stops. */
   const [still, setStill] = useState(false)
   useEffect(() => {
     if (!zoomed) {
@@ -172,37 +252,21 @@ export default function SceneCanvas({
     return () => window.clearTimeout(id)
   }, [zoomed])
   const decline = () => {
-    setLow(true)
+    setTier((t) => Math.max(0, t - 1))
     if (COMPACT) setPhoneDpr(1.25)
   }
 
   return (
     <Canvas
-      /* Capped at 1.5 rather than 2. On a Retina panel dpr 2 means rendering
-         2880x1620 — 4.7 million pixels — through a shadow pass, a bloom
-         convolution and an effect pass. At 1.5 that is 2.6 million, a 44% cut
-         in every per-pixel cost, and with bloom and a vignette over the top
-         the difference is not visible. AdaptiveDpr drops it further if the
-         machine still struggles. */
-      dpr={DEV_DPR ? Number(DEV_DPR) : COMPACT ? [1, phoneDpr] : low ? 1 : [1, 1.5]}
-      /* Stops the render loop outright while the phone's full-screen page
-         covers the canvas. */
+      dpr={DEV_DPR ? Number(DEV_DPR) : COMPACT ? [1, phoneDpr] : tier === 2 ? [1, 1.5] : 1}
       frameloop={paused ? 'never' : still ? 'demand' : 'always'}
       shadows={{ type: PCFShadowMap }}
       gl={{
-        /* On, for the low tier. While the composer is mounted the scene is
-           drawn into the composer's own multisampled buffer and this setting
-           only covers the final full-screen quad, which costs nothing. When
-           the low tier unmounts the composer, this is the only antialiasing
-           left — and without it every edge of the desk is a staircase. */
         antialias: true,
         powerPreference: 'high-performance',
         alpha: false,
         stencil: false,
-        /* Only photo mode (the P key) reads the canvas back, and a phone has
-           no P key. Keeping the buffer makes a mobile GPU copy the whole
-           frame every frame instead of swapping it, so phones do without. */
-        preserveDrawingBuffer: !COMPACT,
+        preserveDrawingBuffer: false,
       }}
       camera={{
         position: VIEWS.ROOM.position,
@@ -233,24 +297,13 @@ export default function SceneCanvas({
       <ambientLight color={L.ambient} intensity={L.ambientI} />
       <hemisphereLight args={L.hemi} />
 
-      {/* Cold rim from the window side. Its job is to peel the furniture off
-          the back wall, not to cast anything, so no shadow map. */}
-      <directionalLight position={[4.5, 3.0, 1.2]} color="#dfe4ec" intensity={L.rimI} />
+      {/* Cold rim from the window side, opposite the key. */}
+      <directionalLight position={[-4.2, 3.4, -2.6]} color="#dfe4ec" intensity={L.rimI} />
 
-      {/* Weak top-down fill so the room still has a floor with the lamp off,
-          without ever becoming the dominant source. */}
-      {/* In LIGHT this is the key: broad daylight from the window side, and
-          the only thing lighting the room when the lamp is off. */}
-      {/* This is the only light in the room with a shadow map, and it is what
-          separates the scene from a clay render. Without it every surface was
-          lit from all sides at once: no shape had a dark side, nothing sat on
-          the floor, and the corners were as bright as the middle. One ortho
-          shadow camera sized to the room is a single extra pass over the ~54
-          casters — cheap for the thing that gives every object its form. */}
       <directionalLight
         position={[3.4, 5.4, 3.6]}
-        color={isLight ? '#ffffff' : '#ffe9d0'}
-        intensity={isLight ? L.keyI : lampOn ? L.keyI : 0.8}
+        color={isLight ? '#ffffff' : '#c9d4f0'}
+        intensity={L.keyI}
         castShadow
         shadow-mapSize={low ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0006}
@@ -270,39 +323,7 @@ export default function SceneCanvas({
       />
 
       <Suspense fallback={null}>
-        {/* Reflection probe. frames={1} bakes it once — nothing in the room
-            moves enough to justify re-rendering it every frame. */}
-        <Environment resolution={256} frames={1} background={false} environmentIntensity={L.envI}>
-          <Lightformer
-            intensity={isLight ? 1.0 : 2.4}
-            color={isLight ? '#fff2df' : '#ffb057'}
-            position={[-1.2, 1.6, 0.4]}
-            scale={[1.2, 1.2, 1]}
-          />
-          <Lightformer
-            intensity={1.6}
-            color="#dfe4ec"
-            position={[3.2, 1.8, 0.2]}
-            rotation={[0, -Math.PI / 2, 0]}
-            scale={[2, 1.6, 1]}
-          />
-          <Lightformer
-            intensity={1.1}
-            color="#8ad9ff"
-            position={[0, 1.3, 1.2]}
-            scale={[1.6, 1.1, 1]}
-          />
-          {/* Ceiling bounce. In a white room this is most of what you see in
-              the aluminium and the desk finish, so it is bright; in the dark
-              room it is barely there. */}
-          <Lightformer
-            intensity={isLight ? 2.2 : 0.5}
-            color={isLight ? '#ffffff' : '#2a2438'}
-            position={[0, 4, 0]}
-            rotation={[Math.PI / 2, 0, 0]}
-            scale={[8, 8, 1]}
-          />
-        </Environment>
+        <StudioEnvironment isLight={isLight} envI={L.envI} />
 
         <RoomScene
           viewState={viewState}
@@ -316,6 +337,7 @@ export default function SceneCanvas({
           onTogglePcPower={onTogglePcPower}
           onOpenApp={onOpenApp}
           onHoverProp={onHoverProp}
+          muted={muted}
         />
         {/* WorldCursor is unmounted. It drew a glowing blue orb on a plane in
             front of the desk that tracked the pointer, carried its own point
@@ -343,96 +365,27 @@ export default function SceneCanvas({
         {/* Compile every material up front so the first camera move does not
             stutter while shaders build. */}
         <Preload all />
+        <ReadySignal onReady={onReady} />
       </Suspense>
 
       <CameraRig viewState={viewState} entered={entered} />
 
-      {/* The composer gets its own boundary. Effects that fetch lookup
-          textures suspend, and an unbounded suspend in here takes the whole
-          canvas with it — no renderer, no first frame, and the loading screen
-          never lifts. */}
-      {/* Three effects, down from five. HueSaturation was running at a
-          saturation of 0 — a full-screen pass that changed nothing — and the
-          chromatic aberration was offset by 0.0005, under a pixel at any size
-          the canvas is ever drawn. Both cost a texture fetch per pixel per
-          frame for no visible result.
-
-          ToneMapping is here because the composer switches the RENDERER's
-          tone mapping off while it is mounted (it has to: it works in linear
-          HDR and maps at the end). Nothing in the old chain mapped at the
-          end, so the ACES set in onCreated never applied and highlights
-          clipped straight to white. With it in the chain the image is the
-          same with or without the composer, which is what lets the low tier
-          drop the post stack without the room changing colour. */}
       {!low && (
         <Suspense fallback={null}>
-          {/* WHERE THE FRAME WENT. Measured with the tier pinned, on a fast
-              laptop GPU at 1440x900: the full stack cost about 20ms a frame,
-              which is already over the 16.6ms a 60Hz display allows, and on
-              integrated graphics it is several times that. Of the 20ms,
-              ambient occlusion was about 8 and 4x multisampling about 8 more.
-
-              So both are gone from the default stack. Antialiasing is done by
-              SMAA instead, a single post pass that costs about a millisecond,
-              and the contact darkening AO provided is carried by the shadow
-              map, which every object already casts into. The stack now costs
-              roughly a third of what it did. */}
-          <EffectComposer multisampling={DEV_MSAA ? Number(DEV_MSAA) : 0} enableNormalPass={false}>
-            {/* Ambient occlusion: the contact darkening where a mug meets a
-                coaster, a keycap meets the board, a drawer meets its frame.
-                The shadow map cannot supply it — one directional light only
-                shades what faces away from it — and without it every prop
-                looks pasted onto the desk rather than standing on it.
-                Half resolution with depth-aware upsampling is indistinguishable
-                at this scale and a quarter of the cost; the low tier drops the
-                whole composer, AO included. */}
-            {AO_ON && <N8AO
-              aoRadius={0.22}
-              distanceFalloff={0.6}
-              intensity={zoomed ? 1.2 : 2.4}
-              quality="performance"
-              halfRes
-              depthAwareUpsampling
-              color="#1a140f"
-            />}
-            {!FX_OFF.includes('bloom') && <Bloom
-              intensity={zoomed ? Math.min(0.28, L.bloom) : L.bloom}
-              luminanceThreshold={zoomed ? 0.9 : L.bloomThreshold}
-              luminanceSmoothing={0.3}
-              kernelSize={KernelSize.SMALL}
-              mipmapBlur
-            />}
-            <BrightnessContrast brightness={0.0} contrast={zoomed ? 0.02 : L.contrast} />
-            <Vignette eskil={false} offset={0.32} darkness={zoomed ? 0.3 : L.vignette} />
-            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-            <SMAA />
-          </EffectComposer>
+          <PostFX L={L} zoomed={zoomed} />
         </Suspense>
       )}
 
       <StaticShadows token={`${appearance}|${era}|${lampOn}|${low}`} />
-      {/* Unmounted whenever the loop is not free-running. The monitor counts
-          frames per interval, so a loop that has been stopped on purpose looks
-          to it exactly like a machine that cannot draw, and it would demote
-          the visitor to the low tier for sitting still. Remounting it when the
-          loop resumes also starts its averages from scratch. */}
-      {!still && !paused && !PIN_TIER && (
+      {entered && !still && !paused && !PIN_TIER && (
         <PerformanceMonitor
           ms={300}
           iterations={6}
-          /* `refreshrate` is the fastest the display has been seen to go. A
-             screen that is CAPPED at 30 (a phone in low power mode, an
-             external monitor on a slow link) is not a machine that is
-             struggling, and demoting it would cost sharpness and buy no
-             frames at all. So a capped display is only demoted if it cannot
-             even hold its cap. */
           bounds={(refreshrate) => (refreshrate < 40 ? [24, 29] : [38, 55])}
-          flipflops={1}
           onDecline={decline}
-          onFallback={decline}
         />
       )}
-      <ReadySignal onReady={onReady} />
+      <SnapshotBridge snapRef={snapRef} />
     </Canvas>
   )
 }

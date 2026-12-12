@@ -11,6 +11,7 @@ import MobileOS from './components/OS/MobileOS'
 import { useWindowManager } from './hooks/useWindowManager'
 import audio from './audio/AudioEngine'
 import { SIT_MS, STAND_MS } from './components/3D/timing'
+import { isClaimed } from './components/3D/clickGuard'
 
 /* The 3D scene is its own chunk. three.js, the fibre renderer, drei and the
    post-processing library are roughly a megabyte of JavaScript between them,
@@ -179,7 +180,9 @@ export default function App() {
   /* --------------------------------------------------------- transitions */
 
   const zoomToMonitor = useCallback(() => {
-    if (viewState !== 'ROOM') return
+    // Not while the BIOS is fading: covers the stage click, the monitor's own
+    // click handler and the Enter key in one place.
+    if (viewState !== 'ROOM' || !loaderGone) return
 
     // Unlock Web Audio API on gesture
     audio.unlock()
@@ -187,13 +190,14 @@ export default function App() {
 
     setViewState('ZOOMING_IN')
     setMonitorHover(false)
+    setHoveredProp(null)
 
     window.clearTimeout(transitionRef.current)
     transitionRef.current = window.setTimeout(() => {
       setViewState('MONITOR_ZOOMED')
       audio.powerOn()
     }, SIT_MS)
-  }, [viewState, muted])
+  }, [viewState, muted, loaderGone])
 
   /* Clicking an object in the room flies to the desk and opens what that
      object refers to. This is what turns the 3D from a lobby into an index. */
@@ -220,9 +224,12 @@ export default function App() {
   /* ------------------------------------------------------------ shortcuts */
 
   const [photoMode, setPhotoMode] = useState(false)
+  const snapRef = useRef(null)
 
   const handleTakeSnap = useCallback(() => {
-    const canvas = document.querySelector('canvas')
+    // Renders one frame and reads it back in the same task, so the canvas
+    // no longer needs preserveDrawingBuffer.
+    const canvas = snapRef.current?.() || document.querySelector('canvas')
     if (!canvas) return
 
     const offscreen = document.createElement('canvas')
@@ -276,7 +283,7 @@ export default function App() {
         return
       }
       // Enter from the room view is the keyboard equivalent of clicking the CRT.
-      if (e.key === 'Enter' && viewState === 'ROOM' && entered) {
+      if (e.key === 'Enter' && !e.repeat && viewState === 'ROOM' && entered) {
         if (tag !== 'BUTTON' && !isInput) {
           e.preventDefault()
           zoomToMonitor()
@@ -318,6 +325,8 @@ export default function App() {
          same instant: anyone who clicked beside the START button skipped the
          room entirely and landed at the monitor. */
       if (!entered) return
+      if (e.button !== 0) return
+      if (isClaimed()) return
       if (e.target.closest?.('button, a, input, textarea')) return
 
       const travelled = Math.hypot(e.clientX - down.x, e.clientY - down.y)
@@ -367,6 +376,7 @@ export default function App() {
     >
       <Suspense fallback={null}>
       <SceneCanvas
+        snapRef={snapRef}
         viewState={viewState}
         roomTheme={roomTheme}
         appearance={appearance}
