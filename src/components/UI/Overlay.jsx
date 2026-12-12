@@ -77,7 +77,7 @@ export default function Overlay({
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-50 flex flex-col justify-between p-3 select-none sm:p-6"
+      className="pointer-events-none absolute inset-0 z-[120] flex flex-col justify-between p-3 select-none sm:p-6"
       /* Keeps the slabs clear of a notch and of the home indicator. */
       style={{
         paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
