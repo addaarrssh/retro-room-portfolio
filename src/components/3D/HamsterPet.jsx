@@ -140,9 +140,11 @@ export default function HamsterPet({
 
     configurePeanut(cloned)
 
+    let furMesh = null
     if (bodyMesh && bodyMesh.parent) {
-      const furMesh = createFurCoat(bodyMesh, {
-        count: DEFAULT_FUR_COUNT,
+      furMesh = createFurCoat(bodyMesh, {
+        count: 10,
+        receiveShadow: false,
         shellGeometry: furBase ? furBase.geometry : null,
         shadowCaster: furBase,
       })
@@ -152,7 +154,7 @@ export default function HamsterPet({
     }
 
     const box = new THREE.Box3().setFromObject(cloned)
-    return { model: cloned, boxMinY: box.min.y }
+    return { model: cloned, boxMinY: box.min.y, furMesh }
   }, [gltf])
 
   useEffect(() => {
@@ -233,11 +235,22 @@ export default function HamsterPet({
       window.removeEventListener('pointerdown', onPointerDown, true)
       window.removeEventListener('pointerup', onPointerUp, true)
       window.removeEventListener('click', onClickCapture, true)
+      stRef.current.carrying = false
+      window.__hamsterConsumeClick = 0
+      document.body.style.cursor = 'auto'
+      model.traverse((obj) => {
+        if (!obj.isMesh) return
+        if (Array.isArray(obj.material)) obj.material.forEach((m) => m?.dispose())
+        else obj.material?.dispose()
+      })
+      if (furMesh) {
+        furMesh.children[0]?.geometry?.dispose()
+      }
       heartTex.dispose()
       seedGeo.dispose()
       seedMat.dispose()
     }
-  }, [heartTex, seedGeo, seedMat, scale, onHoverProp])
+  }, [model, furMesh, heartTex, seedGeo, seedMat, scale, onHoverProp])
 
   function spawnHearts(n = 5) {
     if (!fxGroupRef.current) return
@@ -339,6 +352,10 @@ export default function HamsterPet({
 
     if (outerRef.current) {
       outerRef.current.position.set(st.anchorX, st.anchorY, st.anchorZ)
+    }
+    if (furMesh?.setQuality && outerRef.current) {
+      const camDist = rootState.camera.position.distanceTo(outerRef.current.position)
+      furMesh.setQuality(camDist > 2.0 ? 0.5 : 1)
     }
     if (ringRef.current) {
       ringRef.current.visible = st.carrying
@@ -575,36 +592,36 @@ export default function HamsterPet({
     <group ref={outerRef} position={position}>
       <group ref={pivotRef} position={[0, -boxMinY * stRef.current.curScale, 0]} scale={stRef.current.curScale}>
         <primitive object={model} />
-        <mesh
-          position={[0, 0.1, 0]}
-          onPointerDown={(e) => {
-            e.stopPropagation()
-            window.__hamsterConsumeClick = performance.now() + 300
-          }}
-          onClick={handlePet}
-          onContextMenu={handleSeed}
-          onPointerOver={(e) => {
-            e.stopPropagation()
-            stRef.current.hovered = true
-            document.body.style.cursor = stRef.current.carrying ? 'grabbing' : 'pointer'
-            onHoverProp?.(
-              stRef.current.carrying
-                ? { label: 'Carrying Peanut 🐹', hint: 'Move over table or ground · Click or press C to place' }
-                : { label: 'Peanut 🐹', hint: 'Click to pet · Right-click for seed · Press C to carry' }
-            )
-          }}
-          onPointerOut={() => {
-            stRef.current.hovered = false
-            if (!stRef.current.carrying) {
-              document.body.style.cursor = 'auto'
-              onHoverProp?.(null)
-            }
-          }}
-        >
-          <sphereGeometry args={[0.85, 12, 10]} />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-        </mesh>
       </group>
+      <mesh
+        position={[0, 0.08, 0]}
+        onPointerDown={(e) => {
+          e.stopPropagation()
+          window.__hamsterConsumeClick = performance.now() + 300
+        }}
+        onClick={handlePet}
+        onContextMenu={handleSeed}
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          stRef.current.hovered = true
+          document.body.style.cursor = stRef.current.carrying ? 'grabbing' : 'pointer'
+          onHoverProp?.(
+            stRef.current.carrying
+              ? { label: 'Carrying Peanut 🐹', hint: 'Move over table or ground · Click or press C to place' }
+              : { label: 'Peanut 🐹', hint: 'Click to pet · Right-click for seed · Press C to carry' }
+          )
+        }}
+        onPointerOut={() => {
+          stRef.current.hovered = false
+          if (!stRef.current.carrying) {
+            document.body.style.cursor = 'auto'
+            onHoverProp?.(null)
+          }
+        }}
+      >
+        <sphereGeometry args={[0.14, 12, 10]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
       <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
         <ringGeometry args={[0.065, 0.088, 32]} />
         <meshBasicMaterial color="#e8a862" transparent opacity={0.65} depthWrite={false} />
@@ -613,3 +630,5 @@ export default function HamsterPet({
     </group>
   )
 }
+
+useGLTF.preload('/models/peanut-hamster.glb')
