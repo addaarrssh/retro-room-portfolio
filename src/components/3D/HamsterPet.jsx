@@ -108,7 +108,7 @@ export default function HamsterPet({
     []
   )
 
-  const { model, boxMinY } = useMemo(() => {
+  const { model, boxMinY, furMesh } = useMemo(() => {
     const cloned = gltf.scene.clone(true)
     let bodyMesh = null
     let furBase = null
@@ -238,19 +238,16 @@ export default function HamsterPet({
       stRef.current.carrying = false
       window.__hamsterConsumeClick = 0
       document.body.style.cursor = 'auto'
-      model.traverse((obj) => {
-        if (!obj.isMesh) return
-        if (Array.isArray(obj.material)) obj.material.forEach((m) => m?.dispose())
-        else obj.material?.dispose()
-      })
-      if (furMesh) {
-        furMesh.children[0]?.geometry?.dispose()
-      }
+    }
+  }, [scale, onHoverProp])
+
+  useEffect(() => {
+    return () => {
       heartTex.dispose()
       seedGeo.dispose()
       seedMat.dispose()
     }
-  }, [model, furMesh, heartTex, seedGeo, seedMat, scale, onHoverProp])
+  }, [heartTex, seedGeo, seedMat])
 
   function spawnHearts(n = 5) {
     if (!fxGroupRef.current) return
@@ -620,7 +617,7 @@ export default function HamsterPet({
         }}
       >
         <sphereGeometry args={[0.14, 12, 10]} />
-        <meshBasicMaterial visible={false} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
         <ringGeometry args={[0.065, 0.088, 32]} />
@@ -630,5 +627,3 @@ export default function HamsterPet({
     </group>
   )
 }
-
-useGLTF.preload('/models/peanut-hamster.glb')
