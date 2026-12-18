@@ -30,7 +30,7 @@ if (typeof window !== 'undefined' && !QUICK_VIEW && !REDUCED_MOTION) loadScene()
 const SceneCanvas = lazy(loadScene)
 
 /* If the room is not up after this long, the plain site opens instead. */
-const GIVE_UP_MS = 20000
+const GIVE_UP_MS = 35000
 
 /* Anything that throws inside the 3D scene lands here instead of unmounting
    the whole page and leaving a black screen. */

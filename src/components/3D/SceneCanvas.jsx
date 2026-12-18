@@ -98,7 +98,7 @@ const DEV_DPR = DEV_Q.get('dpr')
 
 const StudioEnvironment = memo(function StudioEnvironment({ isLight, envI }) {
   return (
-    <Environment resolution={256} frames={1} background={false} environmentIntensity={envI}>
+    <Environment resolution={COMPACT ? 64 : 256} frames={1} background={false} environmentIntensity={envI}>
       <Lightformer
         intensity={isLight ? 1.0 : 2.4}
         color={isLight ? '#fff2df' : '#ffb057'}
@@ -205,7 +205,7 @@ export default function SceneCanvas({
      clean on a 3x panel, and about half the pixels of dpr 2. */
   const [tier, setTier] = useState(PIN_TIER ? (PIN_TIER === 'low' ? 0 : 2) : COMPACT ? 0 : TOUCH ? 1 : 2)
   const low = tier === 0
-  const [phoneDpr, setPhoneDpr] = useState(1.5)
+  const [phoneDpr, setPhoneDpr] = useState(1.25)
 
   const [still, setStill] = useState(false)
   useEffect(() => {
@@ -227,7 +227,7 @@ export default function SceneCanvas({
       frameloop={paused ? 'never' : still ? 'demand' : 'always'}
       shadows={{ type: PCFShadowMap }}
       gl={{
-        antialias: true,
+        antialias: !COMPACT,
         powerPreference: 'high-performance',
         alpha: false,
         stencil: false,
@@ -271,11 +271,11 @@ export default function SceneCanvas({
         color={isLight ? '#ffffff' : '#c9d4f0'}
         intensity={L.keyI}
         castShadow
-        shadow-mapSize={low ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={COMPACT ? [512, 512] : low ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0006}
         shadow-normalBias={0.02}
         // Softness comes from the radius; r185's PCF does the Vogel disk.
-        shadow-radius={2.2}
+        shadow-radius={COMPACT ? 1.2 : 2.2}
         /* Fitted to the furniture (plant to chair, ~4.4m) rather than an 8m
            square: the same 2048 map now spends ~2.5mm per texel instead of
            4mm, which is the difference between a mug having a shadow and a
@@ -330,7 +330,7 @@ export default function SceneCanvas({
 
         {/* Compile every material up front so the first camera move does not
             stutter while shaders build. */}
-        <Preload all />
+        {!COMPACT && <Preload all />}
         <ReadySignal onReady={onReady} />
       </Suspense>
 
