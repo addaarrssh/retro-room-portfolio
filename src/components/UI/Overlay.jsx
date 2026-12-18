@@ -92,7 +92,7 @@ export default function Overlay({
           room. Solid fill, no radius, no blur — the type does the work. */}
       <div
         className={`flex flex-col items-start gap-1 transition-opacity duration-700 ${
-          ready ? 'opacity-100' : 'opacity-0'
+          ready ? 'opacity-100' : 'invisible opacity-0'
         }`}
       >
         {showRoomHud && (

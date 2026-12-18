@@ -1,22 +1,17 @@
-import { memo, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor, Preload } from '@react-three/drei'
-import {
-  Bloom,
-  BrightnessContrast,
-  EffectComposer,
-  N8AO,
-  SMAA,
-  ToneMapping,
-  Vignette,
-} from '@react-three/postprocessing'
-import { KernelSize, ToneMappingMode } from 'postprocessing'
 import { ACESFilmicToneMapping, PCFShadowMap } from 'three'
 import CameraRig, { VIEWS } from './CameraRig'
 import RoomScene from './RoomScene'
 import CRTMonitor from './CRTMonitor'
 import WorldCursor from './WorldCursor'
 import { COMPACT, TOUCH } from '../../hooks/useDevice'
+
+/* Laptops fetch post-processing alongside the scene; phones never ask for it. */
+const loadPostFX = () => import('./PostFX')
+if (!COMPACT) loadPostFX()
+const PostFX = lazy(loadPostFX)
 
 /* ==========================================================================
    SceneCanvas — renderer setup, lighting rig and post.
@@ -99,10 +94,6 @@ const LIGHTING = {
    benchmarked without the performance monitor moving it mid-measurement. */
 const PIN_TIER = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('tier') : null
 const DEV_Q = import.meta.env.DEV ? new URLSearchParams(window.location.search) : new URLSearchParams()
-const FX_OFF = (DEV_Q.get('off') || '').split(',')
-const DEV_MSAA = DEV_Q.get('msaa')
-/* Dev only: ?ao=1 brings ambient occlusion back, for comparing the look. */
-const AO_ON = DEV_Q.get('ao') === '1'
 const DEV_DPR = DEV_Q.get('dpr')
 
 const StudioEnvironment = memo(function StudioEnvironment({ isLight, envI }) {
@@ -152,33 +143,6 @@ const StudioEnvironment = memo(function StudioEnvironment({ isLight, envI }) {
   )
 })
 
-const PostFX = memo(function PostFX({ L, zoomed }) {
-  return (
-    <EffectComposer multisampling={DEV_MSAA ? Number(DEV_MSAA) : 0} enableNormalPass={false}>
-      {AO_ON && <N8AO
-        aoRadius={0.22}
-        distanceFalloff={0.6}
-        intensity={zoomed ? 1.2 : 2.4}
-        quality="performance"
-        halfRes
-        depthAwareUpsampling
-        color="#1a140f"
-      />}
-      {!FX_OFF.includes('bloom') && <Bloom
-        intensity={zoomed ? Math.min(0.28, L.bloom) : L.bloom}
-        luminanceThreshold={zoomed ? 0.9 : L.bloomThreshold}
-        luminanceSmoothing={0.3}
-        kernelSize={KernelSize.SMALL}
-        mipmapBlur
-      />}
-      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      <BrightnessContrast brightness={0.0} contrast={zoomed ? 0.02 : L.contrast} />
-      <Vignette eskil={false} offset={0.32} darkness={zoomed ? 0.3 : L.vignette} />
-      <SMAA />
-    </EffectComposer>
-  )
-})
-
 function SnapshotBridge({ snapRef }) {
   const advance = useThree((s) => s.advance)
   const gl = useThree((s) => s.gl)
@@ -217,6 +181,7 @@ export default function SceneCanvas({
   onToggleMute,
   onToggleAppearance,
   paused = false,
+  onMounted,
 }) {
   const L = LIGHTING[appearance] ?? LIGHTING.LIGHT
   const isLight = appearance === 'LIGHT'
@@ -276,6 +241,7 @@ export default function SceneCanvas({
       }}
       onCreated={({ gl }) => {
         gl.toneMapping = ACESFilmicToneMapping
+        onMounted?.()
       }}
     >
       <ToneExposure value={L.exposure} />

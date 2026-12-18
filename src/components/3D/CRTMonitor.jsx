@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Html, RoundedBox, useTexture } from '@react-three/drei'
 import { SRGBColorSpace } from 'three'
 import { COMPACT } from '../../hooks/useDevice'
@@ -591,7 +591,9 @@ export default function CRTMonitor({
           plane does that, is part of the scene so it cannot drift, and costs
           nothing per frame. */}
       {COMPACT ? (
-        <PhoneScreen />
+        <Suspense fallback={null}>
+          <PhoneScreen />
+        </Suspense>
       ) : (
         <Html
           transform

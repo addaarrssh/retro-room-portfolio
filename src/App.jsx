@@ -1,6 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Overlay from './components/UI/Overlay'
-import LoadingScreen from './components/UI/LoadingScreen'
+import LoadingScreen, { removeBootShell } from './components/UI/LoadingScreen'
 import FlatSite from './components/UI/FlatSite'
 
 const QUICK_VIEW =
@@ -20,7 +20,32 @@ import { isClaimed } from './components/3D/clickGuard'
    downloaded and parsed. Split out, the POST screen paints from a small first
    chunk almost immediately and the scene loads behind it, which is the job a
    loading screen is supposed to be doing in the first place. */
-const SceneCanvas = lazy(() => import('./components/3D/SceneCanvas'))
+/* The 3D download starts the moment this file runs, not when React first
+   renders, and the promise is kept so the boot screen can report it. */
+const REDUCED_MOTION =
+  typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
+let scenePromise = null
+const loadScene = () => (scenePromise ??= import('./components/3D/SceneCanvas'))
+if (typeof window !== 'undefined' && !QUICK_VIEW && !REDUCED_MOTION) loadScene()
+const SceneCanvas = lazy(loadScene)
+
+/* If the room is not up after this long, the plain site opens instead. */
+const GIVE_UP_MS = 20000
+
+/* Anything that throws inside the 3D scene lands here instead of unmounting
+   the whole page and leaving a black screen. */
+class SceneBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onError?.()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 /* ==========================================================================
    App — the root state machine.
@@ -48,6 +73,9 @@ export default function App() {
   const [muted, setMuted] = useState(true)
   const [ready, setReady] = useState(false)
   const [entered, setEntered] = useState(false)
+  const [stage, setStage] = useState('app') // app → engine → scene
+  const [fallback, setFallback] = useState(null) // FlatSite reason, once the room is abandoned
+  const wantsRoom = !QUICK_VIEW && !device.flat
 
   /* RETRO is the default now. The Win95 chrome was already built and sitting
      behind a toggle almost nobody would find — flat panels, hard bevels, no
@@ -105,10 +133,35 @@ export default function App() {
      the scene existed and clicking it promptly showed an empty backdrop. The deadline is not a nicety — a throttled or
      backgrounded tab may deliver no frames at all, and without it the loading
      screen can stay up indefinitely on a scene that is actually finished. */
+  /* Report the engine download, and catch it failing. */
   useEffect(() => {
-    const id = window.setTimeout(() => setReady(true), 9000)
+    if (!wantsRoom) return undefined
+    let live = true
+    loadScene().then(
+      () => {
+        if (live) setStage((s) => (s === 'app' ? 'engine' : s))
+      },
+      () => {
+        if (live) setFallback('slow')
+      },
+    )
+    return () => {
+      live = false
+    }
+  }, [wantsRoom])
+
+  /* The old deadline lifted the loader onto an empty room. This one gives the
+     visitor the real content instead. */
+  useEffect(() => {
+    if (!wantsRoom || ready) return undefined
+    const id = window.setTimeout(() => setFallback('slow'), GIVE_UP_MS)
     return () => window.clearTimeout(id)
-  }, [])
+  }, [wantsRoom, ready])
+
+  /* The plain site has no loader to remove the static boot screen for it. */
+  useLayoutEffect(() => {
+    if (!wantsRoom || fallback) removeBootShell()
+  }, [wantsRoom, fallback])
 
   // Interactive Room States & Lighting Themes
   const [roomTheme, setRoomTheme] = useState('DEFAULT') // DEFAULT, CYBERPUNK, SUNSET, MATRIX
@@ -367,6 +420,7 @@ export default function App() {
      first frame ("Quick view") and shareable as addaarrssh.me/?view=quick. */
   if (QUICK_VIEW) return <FlatSite reason="quick" />
   if (device.flat) return <FlatSite reason={device.reason} />
+  if (fallback) return <FlatSite reason={fallback} />
 
   return (
     <div
@@ -374,6 +428,7 @@ export default function App() {
       onPointerDown={onStagePointerDown}
       onPointerUp={onStagePointerUp}
     >
+      <SceneBoundary onError={() => setFallback('no-webgl')}>
       <Suspense fallback={null}>
       <SceneCanvas
         snapRef={snapRef}
@@ -395,12 +450,14 @@ export default function App() {
         onPendingHandled={clearPending}
         paused={mobileScreen}
         entered={entered}
+        onMounted={() => setStage('scene')}
         onReady={() => setReady(true)}
         windowManager={windowManager}
         muted={muted}
         onToggleMute={toggleMute}
       />
       </Suspense>
+      </SceneBoundary>
 
       {mobileScreen && (
         <MobileOS pendingApp={pendingApp} onPendingHandled={clearPending} onClose={zoomToRoom} />
@@ -429,7 +486,7 @@ export default function App() {
       />
 
       {!loaderGone && (
-        <LoadingScreen ready={ready} onEnter={enterRoom} onGone={() => setLoaderGone(true)} />
+        <LoadingScreen ready={ready} stage={stage} onEnter={enterRoom} onGone={() => setLoaderGone(true)} />
       )}
     </div>
   )

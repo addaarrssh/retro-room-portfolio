@@ -727,5 +727,3 @@ export default function HamsterPet({
     </group>
   )
 }
-
-useGLTF.preload('/models/peanut-hamster.glb')
