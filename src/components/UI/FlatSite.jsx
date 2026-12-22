@@ -14,12 +14,15 @@ import {
   timeline,
   toolbelt,
 } from '../../data/portfolio'
+import { ProjectLinks } from './CaseStudy'
+import ResumeMenu from './ResumeMenu'
+import { QV_CSS } from './quickViewStyles'
 
 /* ==========================================================================
    FlatSite — the portfolio without the room.
 
-   Served at /?view=quick, to phones, to anything without WebGL, and to anyone
-   who has asked their OS for reduced motion. Same content as the room, from
+   Served at /?view=quick, to anything without WebGL, and to anyone their OS for reduced motion. The role pages (/data-science, /supply-chain,
+   /production) are this page with that role's projects and résumé first. Same content as the room, from
    data/portfolio.js, laid out like a product page: large type, generous
    space, light and dark bands, one photograph doing the emotional work.
 
@@ -51,12 +54,11 @@ const NAV = [
   { id: 'work', label: 'Work' },
   { id: 'experience', label: 'Experience' },
   { id: 'about', label: 'About' },
-  { id: 'resumes', label: 'Résumés' },
 ]
 
-const FEATURED = 4
+const FEATURED = ['collections-intelligence', 'dark-store-blitz', 'code-and-convey', 'railcross', 'fmcg-network-optimizer']
 
-export default function FlatSite({ reason }) {
+export default function FlatSite({ reason, role }) {
   const scroller = useRef(null)
   const [copied, setCopied] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -89,8 +91,9 @@ export default function FlatSite({ reason }) {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const featured = projects.slice(0, FEATURED)
-  const more = projects.slice(FEATURED)
+  const ids = role?.featured ?? FEATURED
+  const featured = ids.map((id) => projects.find((p) => p.id === id))
+  const more = projects.filter((p) => !ids.includes(p.id))
 
   return (
     <div
@@ -131,14 +134,7 @@ export default function FlatSite({ reason }) {
                 </a>
               ))}
             </div>
-            <a
-              href="#resumes"
-              onClick={(e) => jump(e, 'resumes')}
-              className="rounded-full px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-85"
-              style={{ background: BLUE }}
-            >
-              Get résumé
-            </a>
+            <ResumeMenu small resumeId={role?.resumeId} />
           </div>
         </div>
       </nav>
@@ -162,22 +158,15 @@ export default function FlatSite({ reason }) {
             className="qv-rise mx-auto mt-6 max-w-[34ch] text-[clamp(1.2rem,2.6vw,1.65rem)] font-medium leading-[1.3] tracking-[-0.015em] text-black/55"
             style={{ '--d': '160ms' }}
           >
-            I build things that get used: honest ML, supply-chain optimisation and live platforms
-            that ran real competitions.
+            {role?.line ??
+              'I build things that get used: honest ML, supply-chain optimisation and live platforms that ran real competitions.'}
           </p>
 
           <div
-            className="qv-rise mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-4"
+            className="qv-rise relative z-20 mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-4"
             style={{ '--d': '240ms' }}
           >
-            <a
-              href="#resumes"
-              onClick={(e) => jump(e, 'resumes')}
-              className="rounded-full px-6 py-3 text-[15px] font-medium text-white transition-opacity hover:opacity-90"
-              style={{ background: BLUE }}
-            >
-              Download résumé
-            </a>
+            <ResumeMenu resumeId={role?.resumeId} />
             <button
               onClick={copyEmail}
               className="group flex items-center gap-1 text-[15px] font-medium"
@@ -386,7 +375,7 @@ export default function FlatSite({ reason }) {
       {/* ------------------------------------------------------ skills */}
       <section className="bg-[#f5f5f7] py-24 sm:py-32">
         <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
-          <SectionHead title="Skills." lede="Only what has been used in a real project." />
+          <SectionHead title="Skills." lede="From my projects, internship and coursework." />
           <dl className="mt-14 divide-y divide-black/10 border-y border-black/10">
             {skillGroups.map((g) => (
               <SpecRow key={g.id} label={g.label} items={g.skills.map((s) => s.name)} />
@@ -557,11 +546,20 @@ function Figure({ value, label }) {
 }
 
 function ProjectPanel({ p, wide }) {
-  const href = p.demo || p.repo
   return (
     <article
-      className={`flex flex-col rounded-[28px] bg-white p-7 sm:p-10 ${wide ? 'lg:col-span-2' : ''}`}
+      className={`flex flex-col overflow-hidden rounded-[28px] bg-white p-7 sm:p-10 ${wide ? 'lg:col-span-2' : ''}`}
     >
+      {p.image && (
+        <img
+          src={p.image.src}
+          alt={p.image.alt}
+          loading="lazy"
+          width="1600"
+          height="900"
+          className="-mx-7 -mt-7 mb-7 aspect-[16/9] h-auto w-[calc(100%+3.5rem)] max-w-none border-b border-black/5 object-cover object-top sm:-mx-10 sm:-mt-10 sm:mb-9 sm:w-[calc(100%+5rem)]"
+        />
+      )}
       <div className="flex items-center gap-2.5 text-[14px] font-medium text-black/50">
         <span className="h-2 w-2 rounded-full" style={{ background: p.accent }} />
         {p.subtitle}
@@ -593,21 +591,8 @@ function ProjectPanel({ p, wide }) {
         {p.description}
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[13px] text-black/45">{p.tech.join(' · ')}</p>
-        {href && (
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1 text-[15px] font-medium"
-            style={{ color: BLUE }}
-          >
-            {p.demo ? 'Live demo' : 'View code'}
-            <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </a>
-        )}
-      </div>
+      <p className="mt-8 text-[13px] text-black/60">{p.tech.join(' · ')}</p>
+      <ProjectLinks project={p} showCaseStudy />
     </article>
   )
 }
@@ -648,22 +633,3 @@ function SpecRow({ label, items, muted }) {
     </div>
   )
 }
-
-/* Browser surfaces and the one entrance moment. The hero rises in once, in
-   sequence; nothing else animates on scroll. Under reduced motion it simply
-   appears. */
-const QV_CSS = `
-.qv { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'Inter', system-ui, sans-serif; font-feature-settings: 'kern'; scroll-behavior: smooth; color-scheme: light; }
-.qv ::selection { background: rgba(0,102,204,0.18); }
-.qv a:focus-visible, .qv button:focus-visible { outline: 2px solid ${BLUE}; outline-offset: 3px; border-radius: 999px; }
-.qv::-webkit-scrollbar { width: 10px; }
-.qv::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
-.qv h1, .qv h2, .qv h3 { text-wrap: balance; }
-.qv p { text-wrap: pretty; }
-@media (prefers-reduced-motion: no-preference) {
-  .qv-rise { animation: qv-rise 1.1s cubic-bezier(0.16,1,0.3,1) both; animation-delay: var(--d, 0ms); }
-  .qv-photo { animation: qv-photo 1.6s cubic-bezier(0.16,1,0.3,1) 260ms both; }
-}
-@keyframes qv-rise { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes qv-photo { from { opacity: 0; transform: scale(0.965); } to { opacity: 1; transform: none; } }
-`

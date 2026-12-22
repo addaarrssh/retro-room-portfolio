@@ -140,7 +140,7 @@ const APPS = [
     id: 'codeconvey',
     label: 'Code & Convey',
     title: 'Code & Convey 2026',
-    externalUrl: 'https://codeandconvey.addaarrssh.me',
+    externalUrl: 'https://code-and-convey-v2.onrender.com',
   },
 ]
 

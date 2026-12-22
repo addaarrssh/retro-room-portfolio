@@ -11,6 +11,7 @@
     />
     <title>Adarsh Sahu — Portfolio · NIT Jamshedpur</title>
 
+    <link rel="canonical" href="https://addaarrssh.me/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://addaarrssh.me/" />
     <meta property="og:title" content="Adarsh Sahu — Portfolio" />
@@ -18,10 +19,10 @@
       property="og:description"
       content="NIT Jamshedpur '28 · Growth & Strategy Intern at NxtWave. Data science, supply chain and operations projects, and two live student competitions I built and ran."
     />
-    <meta property="og:image" content="https://addaarrssh.me/screenshots/room-overview.jpg" />
+    <meta property="og:image" content="https://addaarrssh.me/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Adarsh Sahu — Portfolio" />
-    <meta name="twitter:image" content="https://addaarrssh.me/screenshots/room-overview.jpg" />
+    <meta name="twitter:image" content="https://addaarrssh.me/og.jpg" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -497,7 +498,7 @@
       @media (prefers-reduced-motion: reduce) { #boot { display: none; } }
     </style>
     <script>
-      if (new URLSearchParams(location.search).get('view') === 'quick') document.documentElement.classList.add('no-boot')
+      if (new URLSearchParams(location.search).get('view') === 'quick' || location.pathname !== '/') document.documentElement.classList.add('no-boot')
     </script>
 
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>

@@ -2,9 +2,9 @@ import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, use
 import Overlay from './components/UI/Overlay'
 import LoadingScreen, { removeBootShell } from './components/UI/LoadingScreen'
 import FlatSite from './components/UI/FlatSite'
+import CaseStudy from './components/UI/CaseStudy'
+import { caseStudies, rolePages } from './data/pages'
 
-const QUICK_VIEW =
-  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'quick'
 import PhotoMode from './components/UI/PhotoMode'
 import { COMPACT, useDevice } from './hooks/useDevice'
 import MobileOS from './components/OS/MobileOS'
@@ -12,6 +12,12 @@ import { useWindowManager } from './hooks/useWindowManager'
 import audio from './audio/AudioEngine'
 import { SIT_MS, STAND_MS } from './components/3D/timing'
 import { isClaimed } from './components/3D/clickGuard'
+
+const QUICK_VIEW =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'quick'
+const PATH = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : ''
+const ROLE = rolePages[PATH]
+const CASE_STUDY = caseStudies[PATH]
 
 /* The 3D scene is its own chunk. three.js, the fibre renderer, drei and the
    post-processing library are roughly a megabyte of JavaScript between them,
@@ -75,7 +81,7 @@ export default function App() {
   const [entered, setEntered] = useState(false)
   const [stage, setStage] = useState('app') // app → engine → scene
   const [fallback, setFallback] = useState(null) // FlatSite reason, once the room is abandoned
-  const wantsRoom = !QUICK_VIEW && !device.flat
+  const wantsRoom = !QUICK_VIEW && !ROLE && !CASE_STUDY && !device.flat
 
   /* RETRO is the default now. The Win95 chrome was already built and sitting
      behind a toggle almost nobody would find — flat panels, hard bevels, no
@@ -418,7 +424,8 @@ export default function App() {
 
   /* Recruiter quick view: the same content as a plain page, reachable from the
      first frame ("Quick view") and shareable as addaarrssh.me/?view=quick. */
-  if (QUICK_VIEW) return <FlatSite reason="quick" />
+  if (CASE_STUDY) return <CaseStudy page={CASE_STUDY} />
+  if (QUICK_VIEW || ROLE) return <FlatSite reason="quick" role={ROLE} />
   if (device.flat) return <FlatSite reason={device.reason} />
   if (fallback) return <FlatSite reason={fallback} />
 

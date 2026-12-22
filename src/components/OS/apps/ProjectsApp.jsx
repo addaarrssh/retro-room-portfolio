@@ -131,6 +131,13 @@ export default function ProjectsApp({ deepLink }) {
         </div>
 
         <div className="space-y-5 px-5 py-4">
+          {project.image && (
+            <img
+              src={project.image.src}
+              alt={project.image.alt}
+              className="aspect-[16/9] w-full rounded-xl object-cover object-top"
+            />
+          )}
           {/* Metrics. Reported results, presented as figures rather than as
               body text, because that is what a technical reader scans for. */}
           {project.metrics?.length > 0 && (

@@ -489,8 +489,8 @@ function Projects() {
       <h1 className="showcase-display text-[40px] leading-none">Projects</h1>
       <h2 className="showcase-display mt-1 text-[15px]">Software</h2>
       <p className="mt-3">
-        Below are the projects I am most willing to be judged on. Each one ends in something a
-        person can actually run, and each one is evaluated in a way that could have failed.
+        Below are the projects I am most willing to be judged on. Where the data is simulated, it
+        says so.
       </p>
 
       <ResumeStrip />
@@ -513,6 +513,14 @@ function Projects() {
           <h4 className="showcase-display mt-1 text-[14px]">
             {p.subtitle} &middot; {p.year}
           </h4>
+          {p.image && (
+            <img
+              src={p.image.src}
+              alt={p.image.alt}
+              loading="lazy"
+              className="mt-3 aspect-[16/9] w-full border border-black/30 object-cover object-top"
+            />
+          )}
           <p className="mt-2">{p.description}</p>
 
           <ul className="mt-2 list-disc pl-5">

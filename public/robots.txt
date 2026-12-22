@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://addaarrssh.me/sitemap.xml

@@ -2,7 +2,7 @@
    portfolio.js — Single source of truth for all content in Retro Room OS.
    Kept in step with the three résumés (Data Science, Supply Chain, Core
    Production, Dec 2026). Every project figure below comes from the project's
-   own code/outputs; NxtWave figures are platform-level team results.
+   own code/outputs (rechecked 22 Dec 2026); NxtWave figures are platform-level team results.
    ========================================================================== */
 
 export const profile = {
@@ -13,7 +13,7 @@ export const profile = {
   positioning:
     'Production and Industrial Engineering student at NIT Jamshedpur. I build things that get used: ML models with honest evaluation, optimisation models for supply chains, and live platforms that ran real student competitions.',
   summary:
-    'Production and Industrial Engineering student at NIT Jamshedpur working across data science, supply chain and operations. Growth & Strategy Intern at NxtWave, on a placement-prep platform used by 30K+ students.',
+    'Production and Industrial Engineering student at NIT Jamshedpur working across data science, supply chain and operations. Growth & Strategy Intern at NxtWave, on a placement-prep platform used by 27K+ students.',
   location: 'Jamshedpur, Jharkhand, India',
   phone: '92040 88891',
   email: 'adarshprivate678@gmail.com',
@@ -35,7 +35,7 @@ export const resumes = [
     description: 'Applied ML, risk modelling, survival analysis, ML competition platform',
     headline: 'Data Science | Applied Machine Learning | Analytics',
     summary:
-      'Production and Industrial Engineering undergraduate at NIT Jamshedpur who builds and ships end-to-end ML projects: leakage-audited risk models with SHAP explanations, uncertainty-aware classifiers that abstain when unsure, and a live ML competition platform used by student teams.',
+      'Production and Industrial Engineering undergraduate at NIT Jamshedpur who builds and ships end-to-end ML projects: leakage-audited risk models, uncertainty-aware classifiers that abstain when unsure, and a live ML competition platform used by student teams.',
     experience: ['growth', 'ai', 'reports'],
     projectIds: ['collections-intelligence', 'railcross', 'code-and-convey'],
   },
@@ -71,7 +71,7 @@ export const resumes = [
 export const experience = {
   title: 'Growth & Strategy Intern',
   org: 'NxtWave',
-  context: 'Placement-prep platform used by 30K+ students',
+  context: 'Placement-prep platform used by 27K+ students',
   period: 'Jul 2026 – Present',
   location: 'Remote',
   bullets: {
@@ -126,7 +126,7 @@ export const stats = [
 ]
 
 /* Skill groups. No percentage bars: they have no basis and invite the wrong
-   questions. Each group is a plain list of things used in real projects. */
+   questions. Each group is a plain list from projects, work and coursework. */
 export const skillGroups = [
   {
     id: 'data-ml',
@@ -189,14 +189,14 @@ export const timeline = [
   {
     year: 'Jul 2026 – Present',
     title: 'Growth & Strategy Intern',
-    org: 'NxtWave · placement-prep platform used by 30K+ students',
+    org: 'NxtWave · placement-prep platform used by 27K+ students',
     body: 'Part of the team that grew the platform 3.5× in 5 months (7.9K to 27K+ users) with ~10× monthly revenue growth. I run the contributor submission pipeline, support the AI helper (18K+ runs) and build weekly activity reports in SQL and Excel.',
   },
   {
     year: 'Nov 2026',
     title: 'Dark Store Blitz',
     org: 'Live warehouse-operations contest · designed, built and hosted',
-    body: 'Designed the contest and built the platform, then hosted and monitored it live, offline, while student teams played on their phones.',
+    body: 'Designed the contest and built the platform, then hosted it live, offline. 44 teams joined on their phones and submitted 492 picking routes.',
   },
   {
     year: 'Nov 2026',
@@ -252,13 +252,13 @@ export const principles = [
   },
   {
     title: 'Claim only what the data supports',
-    body: 'Simulated data is labelled as simulated, and every number here can be traced to the code that produced it.',
+    body: 'Simulated data is labelled as simulated, and project results come from code that can be rerun.',
   },
 ]
 
 export const aboutParagraphs = [
   'I study Production and Industrial Engineering at NIT Jamshedpur and work across three areas: data science, supply chain and production operations.',
-  'At NxtWave I am a Growth & Strategy Intern on a placement-prep platform used by 30K+ students. I was part of the team that grew it 3.5× in 5 months, and I run the contributor submission pipeline and the weekly activity reports.',
+  'At NxtWave I am a Growth & Strategy Intern on a placement-prep platform used by 27K+ students. I was part of the team that grew it 3.5× in 5 months, and I run the contributor submission pipeline and the weekly activity reports.',
   'On my own I build projects end to end: a credit-recovery model that splits willingness to pay from ability to pay, optimisation models for FMCG distribution, and two platforms that ran real student competitions, Code & Convey and Dark Store Blitz.',
 ]
 
@@ -274,23 +274,25 @@ export const projects = [
     accent: '#10b981',
     glyph: '💎',
     summary:
-      'Two models for 20,000 delinquent accounts, willingness to pay and ability to pay, ranked under a 30% call-capacity limit: +₹36.97 Cr projected recovery vs a random baseline.',
+      'Two models decide which overdue customers to call first. Calling the top 30% reaches 55% of the recoverable money, against 30% for random calling.',
     description:
-      'Split debt recovery for 20,000 delinquent accounts into two problems: willingness to pay (behavioural signals) and ability to pay (financial signals). Audited 102 variables and removed 9 post-event leakage features; the XGBoost models reached ROC-AUC 0.72, Gini 0.45 and KS 34%. TreeSHAP showed the two problems have no overlapping drivers, which justified a 2×2 action matrix (nudge, restructure, escalate, settle). Under a 30% call-capacity limit, ranking accounts by expected recovery raised projected recovery from ₹15.99 Cr to ₹52.96 Cr (+₹36.97 Cr) versus a random baseline.',
+      'A bank can call only some of its overdue customers. I split the problem in two, who will pay and who can pay, and trained a separate model for each on a 20,000-account capstone dataset. Eight columns that already gave away the answer were removed first. On 5,000 accounts the models had never seen, calling the top 30% reaches 55% of the recoverable money, against 51% for calling the largest balances first and 30% for random calling.',
     metrics: [
-      { value: '0.72', label: 'ROC-AUC' },
-      { value: '0.45', label: 'Gini' },
-      { value: '34%', label: 'KS Statistic' },
-      { value: '+₹36.97 Cr', label: 'Projected Recovery' },
+      { value: '0.74', label: 'ROC-AUC, will pay' },
+      { value: '0.71', label: 'ROC-AUC, can pay' },
+      { value: '8', label: 'Leaky columns removed' },
+      { value: '55%', label: 'Of recoverable money in the top 30% of calls' },
     ],
-    tech: ['Python', 'XGBoost', 'TreeSHAP', 'pandas', 'scikit-learn'],
+    image: { src: '/projects/collections.webp', alt: 'Chart: calling 30% of accounts reaches 55% of recoverable money with the model, ahead of calling the largest balances first or calling at random' },
+    caseStudy: '/work/collections-intelligence',
+    tech: ['Python', 'scikit-learn', 'XGBoost', 'pandas'],
     repo: 'https://github.com/addaarrssh/collections-intelligence',
     demo: null,
     resumeBullets: [
-      'Split debt recovery for 20,000 delinquent accounts into two models: willingness to pay (behavioural signals) and ability to pay (financial signals).',
-      'Audited 102 variables and removed 9 post-event leakage features; models reached ROC-AUC 0.72, Gini 0.45, KS 34%.',
-      'TreeSHAP showed the two problems have no overlapping drivers, which justified a 2×2 action matrix (nudge, restructure, escalate, settle).',
-      'Under a 30% call-capacity limit, ranking accounts by expected recovery raised projected recovery from ₹15.99 Cr to ₹52.96 Cr (+₹36.97 Cr) versus a random baseline.',
+      'Split debt recovery for 20,000 delinquent accounts (capstone dataset) into two models: willingness to pay (behavioural signals) and ability to pay (financial signals).',
+      'Audited 102 columns and removed 8 that leaked the outcome; held-out ROC-AUC 0.74 (will pay) and 0.71 (can pay), KS 36% and 32%.',
+      'Compared logistic regression with XGBoost by cross-validation; the two were nearly tied, so the extra complexity bought almost nothing.',
+      'On 5,000 held-out accounts, calling the top 30% reached 55% of recoverable money, versus 51% for largest-balance-first and 30% for random calling.',
     ],
   },
   {
@@ -301,20 +303,23 @@ export const projects = [
     accent: '#ec4899',
     glyph: '🛒',
     summary:
-      'Designed, built and hosted a live offline contest where student teams stocked a warehouse and raced timed picking orders on their phones.',
+      'Designed, built and hosted a live offline contest: 44 student teams joined on their phones, stocked a warehouse and raced timed picking orders.',
     description:
-      'Designed the contest and built the platform, then hosted and monitored it live, offline, for student teams playing on their phones. Teams stock 24 products on a 10×10 warehouse grid under cold-chain, chemical-segregation and weight rules, then plan picking routes for timed orders; a shortest-path solver scores every route against the best possible one. Disruption rounds (blocked and one-way aisles, double orders), a 3D spectator broadcast and an organiser console ran the show. Built for up to 300 teams with zero npm dependencies, load-tested with 300 bot teams, 47 automated tests, and crash recovery that restores a running game without anyone rejoining.',
+      'Designed the contest and built the platform, then hosted it live, offline. 44 teams joined on their phones and submitted 492 picking routes. Teams stock 24 products on a 10×10 warehouse grid under cold-chain, chemical-segregation and weight rules, then plan picking routes for timed orders; a shortest-path solver scores every route against the best possible one. Disruption rounds (blocked and one-way aisles, double orders), a 3D spectator broadcast and an organiser console ran the show. Built for up to 300 teams with zero npm dependencies, load-tested with 300 bot teams, 71 automated tests, and crash recovery that restores a running game without anyone rejoining.',
     metrics: [
-      { value: 'Live', label: 'Offline Event' },
-      { value: '300', label: 'Team Capacity' },
-      { value: '47', label: 'Automated Tests' },
+      { value: '44', label: 'Teams Joined Live' },
+      { value: '492', label: 'Routes Submitted' },
+      { value: '71', label: 'Automated Tests' },
       { value: '0', label: 'npm Dependencies' },
     ],
+    image: { src: '/projects/dark-store.webp', alt: 'Dark Store Blitz spectator screen: a 3D warehouse with runners, a countdown and the team standings' },
+    video: { src: '/projects/dark-store.mp4', poster: '/projects/dark-store.webp' },
+    caseStudy: '/work/dark-store-blitz',
     tech: ['Node.js', 'Server-Sent Events', 'CSS 3D', 'BFS route solver'],
     repo: 'https://github.com/addaarrssh/dark-store-blitz-v2',
     demo: 'https://darkstore.addaarrssh.me',
     resumeBullets: [
-      'Designed the contest and built the platform, then hosted and monitored it live, offline, for student teams playing on their phones.',
+      'Designed the contest and built the platform, then hosted it live, offline: 44 teams joined on their phones and submitted 492 picking routes.',
       'Teams stock 24 products on a 10×10 warehouse grid under cold-chain, chemical and weight rules, then plan picking routes for timed orders; a shortest-path solver scores every route against the best possible one.',
       'Added disruption rounds (blocked aisles, one-way aisles, double orders) and an organiser console; load-tested with 300 bot teams.',
     ],
@@ -336,9 +341,10 @@ export const projects = [
       { value: 'R²', label: 'Scored Live' },
       { value: 'Public/Private', label: 'Leaderboard Split' },
     ],
+    image: { src: '/projects/code-and-convey.webp', alt: 'Code & Convey 2026 competition website home page' },
     tech: ['Flask', 'pandas', 'SQLite', 'Render', 'GitHub Actions'],
     repo: null,
-    demo: 'https://codeandconvey.addaarrssh.me',
+    demo: 'https://code-and-convey-v2.onrender.com',
     resumeBullets: [
       "Designed, built and hosted the competition website for the Analytics & Consulting Club's ML challenge (predict product length from messy catalogue text, 1.5M records), and ran it live through the event.",
       'Wrote a Kaggle-style evaluator that scores each 500K-row submission instantly on a hidden test set (R², RMSE tie-break), with a public/private split so teams cannot overfit the leaderboard.',
@@ -362,6 +368,7 @@ export const projects = [
       { value: '14', label: 'Crossing Profiles' },
       { value: 'Live', label: 'Map Demo' },
     ],
+    image: { src: '/projects/railcross.webp', alt: 'RailCross AI map of railway crossings around Jamshedpur with a route planner' },
     tech: ['Python', 'scikit-learn', 'TypeScript', 'Cloudflare Workers'],
     repo: 'https://github.com/addaarrssh/railcross-ai',
     demo: 'https://railcross-ai.adarshprivate678.workers.dev',
@@ -381,19 +388,20 @@ export const projects = [
     summary:
       'Two-echelon facility location MILP for a simulated Eastern-India FMCG network: consolidated to 2 hubs and cut total landed cost by 11.8% (~₹1.08 Cr a year).',
     description:
-      'Formulated a two-echelon capacitated facility location MILP for a simulated Eastern-India FMCG network: 2 plants, 6 candidate hubs and 25 distributors, with FTL primary and LTL secondary freight. The model balances fixed warehouse cost against inbound and outbound freight under plant capacity, hub throughput and lead-time limits. It consolidated the network to 2 hubs (Ranchi, Dankuni) and cut total landed cost by 11.8%, about ₹1.08 Cr a year.',
+      'Formulated a two-echelon capacitated facility location MILP for a simulated Eastern-India FMCG network: 2 plants, 6 candidate hubs and 25 distributors, with FTL primary and LTL secondary freight. The model balances fixed warehouse cost against inbound and outbound freight under plant capacity, hub throughput and a two-day delivery limit. Against keeping all 6 depots open, it chose 2 hubs (Ranchi, Dankuni) and cut total landed cost by 11.8%, about ₹1.08 Cr a year. Tightening the limit to one day needs 4 hubs and halves the saving to 6.2%.',
     metrics: [
       { value: '11.8%', label: 'Landed Cost Cut' },
       { value: '₹1.08 Cr', label: 'Per Year' },
       { value: '6 → 2', label: 'Candidate Hubs → Chosen' },
-      { value: '25', label: 'Distributors' },
+      { value: '6.2%', label: 'Saving with 1-Day Delivery' },
     ],
-    tech: ['Python', 'PuLP', 'MILP', 'pandas'],
-    repo: null,
+    image: { src: '/projects/network.webp', alt: 'Maps of the distribution network before, with 6 depots, and after, with 2 hubs' },
+    tech: ['Python', 'PuLP', 'MILP', 'NumPy'],
+    repo: 'https://github.com/addaarrssh/fmcg-network-optimizer',
     demo: null,
     resumeBullets: [
       'Formulated a two-echelon capacitated facility location MILP for a simulated Eastern-India FMCG network: 2 plants, 6 candidate hubs, 25 distributors, FTL primary and LTL secondary freight.',
-      'Balanced fixed warehouse cost against inbound and outbound freight; the model consolidated to 2 hubs (Ranchi, Dankuni) and cut total landed cost by 11.8% (about ₹1.08 Cr a year).',
+      'Balanced fixed warehouse cost against inbound and outbound freight; the model consolidated to 2 hubs (Ranchi, Dankuni) and cut total landed cost by 11.8% (about ₹1.08 Cr a year); a one-day delivery limit needs 4 hubs and cuts the saving to 6.2%.',
     ],
   },
   {
@@ -404,21 +412,22 @@ export const projects = [
     accent: '#06b6d4',
     glyph: '🚚',
     summary:
-      'Clarke-Wright + 2-opt routing coded from scratch: 30 trips into 7 milk runs, 62% less distance, truck fill from 42% to 83%.',
+      'Clarke-Wright + 2-opt routing coded from scratch: 30 direct trips into 7 milk runs, 63% less distance, every delivery window met.',
     description:
-      'Solved a capacitated vehicle routing problem with time windows (CVRPTW) for depot-to-distributor dispatch on simulated data, coding the Clarke-Wright savings heuristic and 2-opt improvement from scratch. Consolidated 30 point-to-point trips into 7 milk runs: distance down from 2,056 km to 782 km (62%), truck fill up from 42% to 83%, with 96.5% of deliveries inside their time window.',
+      'Solved a capacitated vehicle routing problem with time windows (CVRPTW) for depot-to-distributor dispatch on simulated data, coding the Clarke-Wright savings heuristic and 2-opt improvement from scratch. Consolidated 30 point-to-point trips into 7 milk runs: distance down from 2,056 km to 768 km (63%) and truck fill up from 19% to 83%, with all 30 stops reached inside their delivery window. The baseline is one truck per customer, so real savings would be smaller.',
     metrics: [
-      { value: '62%', label: 'Less Distance' },
+      { value: '63%', label: 'Less Distance' },
       { value: '30 → 7', label: 'Trips → Milk Runs' },
-      { value: '42% → 83%', label: 'Truck Fill' },
-      { value: '96.5%', label: 'On-Time Window' },
+      { value: '19% → 83%', label: 'Truck Fill' },
+      { value: '30 / 30', label: 'Delivery Windows Met' },
     ],
+    image: { src: '/projects/milk-run.webp', alt: 'Route maps before, with 30 direct trips, and after, with 7 milk runs' },
     tech: ['Python', 'Clarke-Wright', '2-opt', 'NumPy'],
-    repo: null,
+    repo: 'https://github.com/addaarrssh/fmcg-milkrun-route-optimizer',
     demo: null,
     resumeBullets: [
       'Solved a capacitated vehicle routing problem with time windows (CVRPTW) for depot-to-distributor dispatch, coding the Clarke-Wright savings heuristic and 2-opt improvement from scratch.',
-      'Consolidated 30 point-to-point trips into 7 milk runs: distance down from 2,056 km to 782 km (62%), truck fill up from 42% to 83%, 96.5% of deliveries inside their time window.',
+      'Consolidated 30 point-to-point trips into 7 milk runs: distance down from 2,056 km to 768 km (63%), truck fill up from 19% to 83%, all 30 delivery windows met (simulated data).',
     ],
   },
   {
@@ -485,19 +494,19 @@ export const projects = [
   },
   {
     id: 'olist-sql',
-    title: 'E-commerce Logistics & SLA Analytics',
-    subtitle: 'PostgreSQL on 100K+ Olist Orders',
+    title: 'E-commerce SQL Analytics',
+    subtitle: 'PostgreSQL on the Olist Marketplace Dataset',
     year: 2026,
     accent: '#14b8a6',
     glyph: '📦',
     summary:
-      'Split delivery time into seller dispatch and carrier transit across 100K+ orders; most late deliveries came from interstate carrier transit.',
+      'PostgreSQL analysis of a Brazilian marketplace: late orders average 2.57 stars against 4.29 for on-time ones, and about 3% of customers buy again.',
     description:
-      'Analysed 100,000+ Olist orders in PostgreSQL. Split delivery time into seller dispatch and carrier transit using CTEs, found most late deliveries came from interstate carrier transit rather than seller delay, showed freight-to-order-value above 28% for far-off states versus 11% for local orders, and ranked corridors for forward-stocking hubs with window functions.',
+      "PostgreSQL analysis of Brazil's public Olist marketplace dataset, using a relational schema, joins, CTEs and window functions. Late orders average a 2.57 review against 4.29 for on-time ones, only about 3% of customers buy again, and São Paulo is the largest market at R$5.77M of delivered orders.",
     metrics: [
-      { value: '100K+', label: 'Orders' },
-      { value: '28% vs 11%', label: 'Freight / Order Value' },
-      { value: 'CTEs', label: 'Window Functions' },
+      { value: '2.57 vs 4.29', label: 'Late vs On-Time Rating' },
+      { value: '3%', label: 'Repeat Customers' },
+      { value: 'R$5.77M', label: 'São Paulo Sales' },
       { value: 'PostgreSQL', label: 'Database' },
     ],
     tech: ['PostgreSQL', 'SQL', 'CTEs', 'Window Functions'],
