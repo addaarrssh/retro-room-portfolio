@@ -6,6 +6,9 @@ import { DESK_TOP } from './layout'
 import HamsterPet from './HamsterPet'
 import DeskLampLux from './DeskLampLux'
 import CoffeeSteam from './CoffeeSteam'
+import Arrive from './Arrive'
+import WindowLight from './WindowLight'
+import { claimPress } from './clickGuard'
 import { disks, hardware } from '../../data/portfolio'
 import { PaletteContext, paletteFor, usePalette } from './palette'
 import { surface, surfaceWithMaps } from './surfaces'
@@ -67,10 +70,10 @@ function RoomScene({
   onToggleLamp,
   onTogglePcPower,
   era = 'MODERN',
-  onToggleEra,
   onOpenApp,
   onHoverProp,
   muted = true,
+  entered = true,
 }) {
   const palette = paletteFor(appearance)
   const canInteract = viewState === 'ROOM'
@@ -114,19 +117,25 @@ function RoomScene({
           say a person works here. Nothing is deleted from disk — each of these
           is one line away from coming back. */}
       <group>
-        <Shell />
+        <Shell appearance={appearance} />
         <GroundShadow />
         <Desk />
-        <Chair viewState={viewState} />
+        <Arrive entered={entered} kind="roll" delay={700} ms={1500} pivot={CHAIR_POS}>
+          <Chair viewState={viewState} />
+        </Arrive>
         <Keyboard />
         <Mouse />
-        <DeskClutter onHoverProp={onHoverProp} />
+        <Arrive entered={entered} delay={550} ms={800} pivot={[0, DESK_TOP, 0]}>
+          <DeskClutter onHoverProp={onHoverProp} onOpenApp={onOpenApp} enabled={canInteract && entered} />
+        </Arrive>
+        <Arrive entered={entered} delay={850} ms={700} pivot={[0.8, DESK_TOP, -0.4]}>
         <DeskLampLux
           on={appearance === 'DARK'}
           enabled={canInteract}
           onToggle={onToggleAppearance}
           onHoverProp={onHoverProp}
         />
+        </Arrive>
         <CoffeeSteam strength={appearance === 'DARK' ? 0.55 : 0.25} />
         <Suspense fallback={null}>
           <HamsterPet
@@ -136,7 +145,9 @@ function RoomScene({
             sleepy={appearance === 'DARK'}
           />
         </Suspense>
-        <Plant />
+        <Arrive entered={entered} kind="grow" delay={350} ms={1300} pivot={PLANT_POS}>
+          <Plant />
+        </Arrive>
       </group>
       {import.meta.env.DEV && <DevCameraOverride />}
     </PaletteContext.Provider>
@@ -193,7 +204,7 @@ function DevCameraOverride() {
    Everything the room used to say through set dressing (a window, a door, a
    poster wall) it now has to say through the objects on the desk. That is the
    point, not a side effect. */
-function Shell() {
+function Shell({ appearance }) {
   const P = usePalette()
 
   const cove = useMemo(
@@ -203,9 +214,12 @@ function Shell() {
         // +-75 degrees, and an edge coming into frame at the extreme would
         // undo the whole illusion. Fog dissolves the far reaches anyway.
         width: 34,
-        floorDepth: 20,
+        floorDepth: 22,
         wallHeight: 9,
-        backZ: -1.8,
+        // The curve begins at backZ + radius, and that has to be behind the
+        // furniture: at -1.8 it began under the desk and swallowed the back
+        // legs, the plant pot and the contact shadows.
+        backZ: -4.2,
         // A big radius reads as a real cyc wall. Small radii look like a
         // rounded-over box corner, which is the thing being avoided.
         radius: 2.6,
@@ -220,6 +234,7 @@ function Shell() {
   useEffect(() => () => cove.dispose(), [cove])
 
   return (
+    <group>
     <mesh geometry={cove} receiveShadow>
       {/* Matte paper, not a lacquered floor. Any gloss here would produce a
           reflection of the desk that instantly re-establishes a ground plane
@@ -227,6 +242,8 @@ function Shell() {
           floor-to-top falloff baked into the geometry. */}
       <meshStandardMaterial vertexColors roughness={0.96} metalness={0} />
     </mesh>
+    <WindowLight geometry={cove} appearance={appearance} />
+    </group>
   )
 }
 
@@ -1198,7 +1215,7 @@ const PROP = 1.5
 /* Mug proportions, shared by the lathe, the coffee and the handle. */
 const MUG = { rBottom: 0.04, rTop: 0.044, height: 0.094, wall: 0.0055 }
 
-function DeskClutter({ onHoverProp }) {
+function DeskClutter({ onHoverProp, onOpenApp, enabled }) {
   /* ---------------------------------------------------- geometry & maps */
   const g = useMemo(() => {
     const coffeeY = 0.074
@@ -1268,6 +1285,31 @@ function DeskClutter({ onHoverProp }) {
   const boardPVC = surfaceWithMaps('plastic', { roughness: 0.62, clearcoat: 0.18, clearcoatRoughness: 0.55 })
   const steel = { color: '#c3c6cc', roughness: 0.28, metalness: 0.95 }
 
+  /* Desk objects that are also doors into the desktop. */
+  const opens = (appId, label, hint) => ({
+    onPointerOver: (e) => {
+      if (!enabled) return
+      e.stopPropagation()
+      document.body.style.cursor = 'pointer'
+      onHoverProp?.({ label, hint })
+    },
+    onPointerOut: () => {
+      document.body.style.cursor = 'auto'
+      onHoverProp?.(null)
+    },
+    onPointerDown: (e) => {
+      if (!enabled) return
+      e.stopPropagation()
+      claimPress()
+    },
+    onClick: (e) => {
+      if (!enabled) return
+      e.stopPropagation()
+      document.body.style.cursor = 'auto'
+      onOpenApp?.(appId)
+    },
+  })
+
   return (
     <group>
       {/* ---- Letter trays, stacked two high on corner risers ---- */}
@@ -1294,7 +1336,12 @@ function DeskClutter({ onHoverProp }) {
       </group>
 
       {/* ---- A stack of printout, top page printed ---- */}
-      <group position={[-0.72, DESK_TOP, 0.07]} rotation={[0, -0.09, 0]} scale={PROP * 0.85}>
+      <group
+        position={[-0.72, DESK_TOP, 0.07]}
+        rotation={[0, -0.09, 0]}
+        scale={PROP * 0.85}
+        {...opens('resume', 'Résumé', 'Click to read it')}
+      >
         <mesh geometry={g.printout} castShadow receiveShadow>
           <meshStandardMaterial vertexColors {...paper} />
         </mesh>
@@ -1382,7 +1429,13 @@ function DeskClutter({ onHoverProp }) {
       </group>
 
       {/* ---- Two lever-arch files, the second leaning on the first ---- */}
-      <group position={[0.98, DESK_TOP, -0.33]} rotation={[0, -0.12, 0]} scale={PROP * 0.92}>
+      {/* The one labelled PROJECTS means it: they open the project list. */}
+      <group
+        position={[0.98, DESK_TOP, -0.33]}
+        rotation={[0, -0.12, 0]}
+        scale={PROP * 0.92}
+        {...opens('projects', 'Project files', 'Click to open my projects')}
+      >
         {[
           { x: 0, tilt: 0, c: '#30343b', label: 0 },
           { x: 0.072, tilt: 0.049, c: '#86362f', label: 1 },

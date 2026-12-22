@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { Download, LogOut, Moon, Sun, Volume2, VolumeX } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { LogOut, Moon, Sun, Volume2, VolumeX } from 'lucide-react'
 import { profile } from '../../data/portfolio'
-import TypewriterText from './TypewriterText'
 import { COMPACT, TOUCH } from '../../hooks/useDevice'
 
 /* ==========================================================================
@@ -29,6 +28,7 @@ export default function Overlay({
   hoveredProp,
   monitorHover = false,
   ready,
+  settled = true,
   muted,
   appearance = 'LIGHT',
   onToggleAppearance,
@@ -37,8 +37,6 @@ export default function Overlay({
 }) {
   const [mounted, setMounted] = useState(false)
   const [hintDismissed, setHintDismissed] = useState(false)
-  const typedOnce = useRef(false)
-  const shownOnce = useRef(false)
 
   /* A running clock is the cheapest possible signal that the scene is alive
      rather than a still render — it ticks before you have touched anything.
@@ -68,11 +66,6 @@ export default function Overlay({
      (it used to ride along over the flight and sit on top of the monitor)
      and comes back as you stand, so it is in place by the time you land. */
   const showRoomHud = isRoom || viewState === 'ZOOMING_OUT'
-  /* Typed out once, on the first arrival. Retyping the name every time you
-     stood up from the desk made the page look like it was reloading. */
-  if (showRoomHud && ready) shownOnce.current = true
-  else if (shownOnce.current) typedOnce.current = true
-  const animateType = !typedOnce.current
   const isLight = appearance === 'LIGHT'
 
   return (
@@ -91,35 +84,34 @@ export default function Overlay({
           panel bolted to the view, and leaves the rest of the frame to the
           room. Solid fill, no radius, no blur — the type does the work. */}
       <div
-        className={`flex flex-col items-start gap-1 transition-opacity duration-700 ${
-          ready ? 'opacity-100' : 'invisible opacity-0'
-        }`}
+        className={`flex flex-col items-start gap-1 ${ready ? '' : 'invisible'}`}
       >
         {showRoomHud && (
           <>
-            <Slab>
-              {animateType ? (
-                <TypewriterText text={profile.name} speed={26} delay={150} playSound={false} cursorChar="_" />
-              ) : (
-                <span className="animate-fade-in">{profile.name}</span>
-              )}
-            </Slab>
-            <Slab>
-              {animateType ? (
-                <TypewriterText
-                  text={profile.role}
-                  speed={16}
-                  delay={150 + profile.name.length * 26 + 100}
-                  playSound={false}
-                  cursorChar="_"
-                />
-              ) : (
-                <span className="animate-fade-in">{profile.role}</span>
-              )}
-            </Slab>
+            {/* The same slabs, in the same place, as the boot screen's: they
+                are never off screen from the first paint to the room. */}
+            <Slab>{profile.name}</Slab>
+            <Slab>{profile.role}</Slab>
+
+            {/* The shortcuts. Some visitors have ninety seconds and want a
+                document, not an experience — a recruiter with forty tabs open
+                is one of them. These four are everything they came for, and
+                they are reachable from the first frame without sitting down at
+                the desk. Anchors, so the room's click-to-enter ignores them. */}
+            <div className="pointer-events-auto mt-1 flex max-w-full flex-wrap items-center gap-1">
+              <SlabLink href="/?view=quick" primary>
+                <span>Recruiter view</span>
+              </SlabLink>
+              <SlabLink href="/?view=quick#resumes">
+                <span>R&eacute;sum&eacute;s</span>
+              </SlabLink>
+              {profile.linkedin && <SlabLink href={profile.linkedin}>LinkedIn</SlabLink>}
+              {profile.github && <SlabLink href={profile.github}>GitHub</SlabLink>}
+              {profile.email && <SlabLink href={`mailto:${profile.email}`}>Email</SlabLink>}
+            </div>
 
             {/* Clock and appearance share one slab */}
-            <div className="pointer-events-auto flex items-center gap-1 animate-fade-in" style={{ animationDelay: '1.2s' }}>
+            <div className="pointer-events-auto flex items-center gap-1">
               <Slab tabular>{clock}</Slab>
               <SlabButton
                 label={isLight ? 'Dark appearance' : 'Light appearance'}
@@ -127,25 +119,6 @@ export default function Overlay({
               >
                 {isLight ? <Moon size={12} /> : <Sun size={12} />}
               </SlabButton>
-            </div>
-
-            {/* The shortcuts. Some visitors have ninety seconds and want a
-                document, not an experience — a recruiter with forty tabs open
-                is one of them. These four are everything they came for, and
-                they are reachable from the first frame without sitting down at
-                the desk. Anchors, so the room's click-to-enter ignores them. */}
-            <div className="pointer-events-auto mt-1 flex max-w-full flex-wrap items-center gap-1 animate-fade-in" style={{ animationDelay: '1.6s' }}>
-              <SlabLink href="/?view=quick" primary>
-                <span>Quick view</span>
-              </SlabLink>
-              <SlabLink href="/?view=quick#resumes">
-                <Download size={12} />
-                <span>R&eacute;sum&eacute;s</span>
-              </SlabLink>
-              {profile.linkedin && <SlabLink href={profile.linkedin}>LinkedIn</SlabLink>}
-              {profile.github && <SlabLink href={profile.github}>GitHub</SlabLink>}
-              <SlabLink href="https://v3.addaarrssh.me">Portfolio V3 ↗</SlabLink>
-              {profile.email && <SlabLink href={`mailto:${profile.email}`}>Email</SlabLink>}
             </div>
           </>
         )}
@@ -190,8 +163,8 @@ export default function Overlay({
           rest of the frame is inert; a centred instruction implies the scene
           itself is waiting for you. The blinking caret is what marks it as a
           prompt rather than a caption. */}
-      {isRoom && ready && (
-        <div className="flex items-end justify-center gap-4">
+      {isRoom && settled && (
+        <div className="flex items-end justify-center gap-4 animate-fade-in">
           {/* Says the one thing to do. When the pointer is on the monitor the
               prompt brightens and names the action, so the hover and the
               click read as one gesture: point at it, then take the seat. */}
@@ -201,10 +174,10 @@ export default function Overlay({
             }`}
           >
             {TOUCH
-              ? 'Tap to sit down · drag to look around'
+              ? 'Tap to see my work · drag to look around'
               : monitorHover
-                ? 'Click to sit at the computer'
-                : 'Click anywhere to sit down'}{' '}
+                ? 'Click to open my portfolio'
+                : 'Click anywhere to sit down and see my work'}{' '}
             <span className="caret">_</span>
           </div>
         </div>

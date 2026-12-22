@@ -225,7 +225,7 @@ function ResumeStrip() {
 /* Which number speaks for each project on the front page. The first metric
    in the data is usually the model score; for some projects the figure a
    non-specialist understands immediately is a different one. */
-const HEADLINE_METRIC = { 'collections-intelligence': 3 }
+const HEADLINE_METRIC = { 'collections-intelligence': 0 }
 
 /* ==========================================================================
    Home — the page a recruiter actually reads.

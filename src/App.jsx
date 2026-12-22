@@ -83,31 +83,10 @@ export default function App() {
   const [fallback, setFallback] = useState(null) // FlatSite reason, once the room is abandoned
   const wantsRoom = !QUICK_VIEW && !ROLE && !CASE_STUDY && !device.flat
 
-  /* RETRO is the default now. The Win95 chrome was already built and sitting
-     behind a toggle almost nobody would find — flat panels, hard bevels, no
-     blur and no shadow. Against a restrained studio backdrop that reads as a
-     deliberate period machine; the soft macOS chrome read as a second, unrelated
-     design language competing with the room. MODERN is still one click away. */
-  const [era, setEra] = useState(() => {
-    try {
-      return localStorage.getItem('portfolio_era') || 'RETRO'
-    } catch {
-      return 'RETRO'
-    }
-  })
-
-  const toggleEra = useCallback(() => {
-    audio.switchToggle()
-    setEra((prev) => {
-      const next = prev === 'MODERN' ? 'RETRO' : 'MODERN'
-      try {
-        localStorage.setItem('portfolio_era', next)
-      } catch {
-        /* ignore */
-      }
-      return next
-    })
-  }, [])
+  /* Always the beige CRT: it is the monitor the boot screen turns into. There
+     was once a switch to a modern display, remembered in localStorage. The
+     switch went and the memory did not, so anyone who had used it was stuck. */
+  const era = 'RETRO'
 
   /* Set when a room prop is clicked. The app cannot open until the camera has
      actually arrived — opening it mid-flight means the window animates in on
@@ -443,7 +422,6 @@ export default function App() {
         roomTheme={roomTheme}
         appearance={appearance}
         era={era}
-        onToggleEra={toggleEra}
         onToggleAppearance={toggleAppearance}
         lampOn={lampOn}
         pcPower={pcPower}
@@ -475,7 +453,8 @@ export default function App() {
           viewState={viewState}
           hoveredProp={hoveredProp}
           monitorHover={monitorHover}
-          ready={loaderGone}
+          ready={entered}
+          settled={loaderGone}
           muted={muted}
           roomTheme={roomTheme}
           appearance={appearance}

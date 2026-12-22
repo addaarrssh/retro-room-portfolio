@@ -481,7 +481,10 @@ export function coveGeometry({
       const b = a + 1
       const d = (r + 1) * cols + c
       const e = d + 1
-      indices.push(a, d, b, b, d, e)
+      // Wound to face INTO the room. The other way round the whole sweep is
+      // back-face culled and the room stands on the flat clear colour, with
+      // nothing to catch a shadow.
+      indices.push(a, b, d, b, e, d)
     }
   }
 

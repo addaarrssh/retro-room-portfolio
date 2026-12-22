@@ -19,24 +19,24 @@
       property="og:description"
       content="NIT Jamshedpur '28 · Growth & Strategy Intern at NxtWave. Data science, supply chain and operations projects, and two live student competitions I built and ran."
     />
-    <meta property="og:image" content="https://addaarrssh.me/og.jpg" />
+    <meta property="og:image" content="https://addaarrssh.me/og.jpg?v=2" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Adarsh Sahu — Portfolio" />
-    <meta name="twitter:image" content="https://addaarrssh.me/og.jpg" />
+    <meta name="twitter:image" content="https://addaarrssh.me/og.jpg?v=2" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Fonts do not block first paint; they swap in when they arrive. -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=VT323&family=Fira+Code:wght@400;500;600;700&family=Bitter:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=VT323&family=Fira+Code:wght@400;500;600;700&family=Bitter:wght@700;800&family=Schibsted+Grotesk:wght@400..900&display=swap"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=VT323&family=Fira+Code:wght@400;500;600;700&family=Bitter:wght@700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=VT323&family=Fira+Code:wght@400;500;600;700&family=Bitter:wght@700;800&family=Schibsted+Grotesk:wght@400..900&display=swap"
       />
     </noscript>
 
@@ -53,6 +53,7 @@
         --px: 0;
         --py: 0;
         --p: 0.1;
+        --s: 1;
         --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0 0 0 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
         position: fixed;
         inset: 0;
@@ -60,20 +61,23 @@
         overflow: hidden;
         display: grid;
         place-items: center;
-        /* The room's own studio sweep: darker paper up the wall, lighter on
-           the floor, with the key light washing in from upper right. */
-        background:
-          radial-gradient(90% 60% at 64% 4%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%),
-          linear-gradient(180deg, #c8c3ba 0%, #d2cdc4 44%, #e3dfd7 63%, #ece8e1 100%);
         color: #fff;
         font: 13px/1.4 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         touch-action: none;
         -webkit-user-select: none;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
-        transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
       }
-      .boot::before {
+      .boot-bg {
+        position: absolute;
+        inset: 0;
+        /* The room's own studio sweep: darker paper up the wall, lighter on
+           the floor, with the key light washing in from upper right. */
+        background:
+          radial-gradient(90% 60% at 64% 4%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%),
+          linear-gradient(180deg, #a89d8b 0%, #c3b8a6 44%, #d6cdbf 63%, #dcd5c9 100%);
+      }
+      .boot-bg::before {
         content: '';
         position: absolute;
         inset: 0;
@@ -81,14 +85,19 @@
         opacity: 0.55;
         pointer-events: none;
       }
-      .boot::after {
+      .boot-bg::after {
         content: '';
         position: absolute;
         inset: 0;
         background: radial-gradient(ellipse at 50% 58%, rgba(70, 58, 44, 0) 50%, rgba(70, 58, 44, 0.24) 100%);
         pointer-events: none;
       }
-      .boot.is-leaving { opacity: 0; pointer-events: none; }
+      .boot.is-leaving { pointer-events: none; }
+      /* The studio, the monitor and the meter dissolve; the name and links stay
+         put, because the room's own copy is already sitting underneath them. */
+      .boot-bg, .boot-scene, .boot-foot { transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+      .boot.is-leaving .boot-foot { opacity: 0; }
+      .boot.is-gone .boot-bg, .boot.is-gone .boot-scene { opacity: 0; }
       @media (max-width: 720px) {
         .boot { --w: min(86vw, 44vh); }
       }
@@ -157,10 +166,12 @@
       .boot-scene {
         position: relative;
         width: var(--w);
-        height: calc(var(--w) * 0.86);
+        /* The 3D monitor's own proportions (CASING_H / CASING_W in CRTMonitor), so
+           the hand-off at the end is a match cut, not a dissolve between shapes. */
+        height: calc(var(--w) * 0.769);
         perspective: calc(var(--w) * 3);
         /* The whole shot drifts a little against the pointer, like a camera. */
-        transform: translate3d(calc(var(--px) * -2%), calc(var(--py) * -1.5%), 0);
+        transform: translate3d(calc(var(--px) * -2%), calc(var(--py) * -1.5%), 0) scale(var(--s));
       }
       .boot-shadow {
         position: absolute;
@@ -181,9 +192,7 @@
         position: absolute;
         inset: 0;
         transform-style: preserve-3d;
-        transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1);
       }
-      .boot.is-leaving .crt-zoom { transform: translateZ(calc(var(--w) * -0.5)); }
       .crt {
         position: absolute;
         inset: 0;
@@ -197,7 +206,7 @@
       .crt-layer {
         position: absolute;
         inset: 0;
-        border-radius: calc(var(--w) * 0.045);
+        border-radius: calc(var(--w) * 0.03);
       }
 
       /* Face and bezel lips are frames with a real hole in them, so the tube
@@ -206,14 +215,14 @@
       .crt-lip {
         position: absolute;
         inset: 0;
-        border-radius: calc(var(--w) * 0.045);
+        border-radius: calc(var(--w) * 0.03);
         -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
         mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
         -webkit-mask-composite: xor;
         mask-composite: exclude;
       }
       .crt-frame {
-        padding: calc(var(--w) * 0.062) calc(var(--w) * 0.072) calc(var(--w) * 0.17);
+        padding: calc(var(--w) * 0.027) calc(var(--w) * 0.076) calc(var(--w) * 0.101);
         background:
           linear-gradient(160deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.1) 100%),
           var(--grain),
@@ -227,23 +236,23 @@
          faces of the slope catch the light. */
       .crt-lip { background: linear-gradient(to bottom left, #8f897d, #d2cdc1); }
       .crt-lip.l1 {
-        padding: calc(var(--w) * 0.067) calc(var(--w) * 0.077) calc(var(--w) * 0.175);
+        padding: calc(var(--w) * 0.032) calc(var(--w) * 0.081) calc(var(--w) * 0.106);
         transform: translateZ(calc(var(--w) * -0.006));
       }
       .crt-lip.l2 {
-        padding: calc(var(--w) * 0.072) calc(var(--w) * 0.082) calc(var(--w) * 0.18);
+        padding: calc(var(--w) * 0.037) calc(var(--w) * 0.086) calc(var(--w) * 0.111);
         transform: translateZ(calc(var(--w) * -0.012));
       }
       .crt-lip.l3 {
-        padding: calc(var(--w) * 0.077) calc(var(--w) * 0.087) calc(var(--w) * 0.185);
+        padding: calc(var(--w) * 0.042) calc(var(--w) * 0.091) calc(var(--w) * 0.116);
         transform: translateZ(calc(var(--w) * -0.018));
       }
       .crt-well {
         position: absolute;
-        left: calc(var(--w) * 0.058);
-        right: calc(var(--w) * 0.058);
-        top: calc(var(--w) * 0.048);
-        bottom: calc(var(--w) * 0.156);
+        left: calc(var(--w) * 0.057);
+        right: calc(var(--w) * 0.057);
+        top: calc(var(--w) * 0.007);
+        bottom: calc(var(--w) * 0.081);
         border-radius: calc(var(--w) * 0.02);
         background: #0b0a09;
         transform: translateZ(calc(var(--w) * -0.024));
@@ -263,7 +272,7 @@
         left: calc(var(--w) * 0.082);
         right: calc(var(--w) * 0.082);
         bottom: 0;
-        height: calc(var(--w) * 0.17);
+        height: calc(var(--w) * 0.101);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -278,19 +287,19 @@
         text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
       }
       .crt-badge svg {
-        width: calc(var(--w) * 0.062);
-        height: calc(var(--w) * 0.062);
+        width: calc(var(--w) * 0.046);
+        height: calc(var(--w) * 0.046);
         fill: none;
         stroke: currentColor;
         stroke-width: 2;
       }
       .crt-badge b {
         display: block;
-        font: italic 700 calc(var(--w) * 0.05) / 1 Georgia, 'Times New Roman', serif;
+        font: italic 700 calc(var(--w) * 0.038) / 1 Georgia, 'Times New Roman', serif;
       }
       .crt-badge small {
         display: block;
-        font: 400 calc(var(--w) * 0.024) / 1.2 Georgia, 'Times New Roman', serif;
+        font: 400 calc(var(--w) * 0.018) / 1.2 Georgia, 'Times New Roman', serif;
       }
       .crt-ctl { display: flex; align-items: center; gap: calc(var(--w) * 0.02); }
       .crt-dg {
@@ -334,8 +343,8 @@
         inset: 0;
         padding: calc(var(--w) * 0.034) calc(var(--w) * 0.036);
         color: #cfcfcf;
-        font-size: calc(var(--w) * 0.032);
-        line-height: 1.35;
+        font-size: calc(var(--w) * 0.027);
+        line-height: 1.5;
         white-space: nowrap;
         text-shadow: 0 0 0.4em rgba(255, 255, 255, 0.35);
       }
@@ -346,8 +355,9 @@
       .scr-l {
         opacity: 0;
         animation: scr-line 0.01s linear forwards;
-        animation-delay: calc(0.8s + var(--n) * 0.09s);
+        animation-delay: calc(0.42s + var(--n) * 0.06s);
       }
+      .scr-steps { width: calc(var(--w) * 0.27); }
       .scr-steps li { display: flex; align-items: baseline; gap: 0.5em; }
       .scr-steps li span { order: 1; }
       .scr-steps li::before {
@@ -360,6 +370,47 @@
       .scr-steps li::after { content: '--'; order: 3; min-width: 2ch; text-align: right; opacity: 0.5; }
       .scr-steps li[data-s='done']::after { content: 'OK'; color: #55ff55; opacity: 1; }
       .scr-steps li[data-s='now']::after { content: '..'; opacity: 1; animation: boot-blink 0.8s step-end infinite; }
+
+      /* The room, drawn as it loads. Every stroke has pathLength 1 and a
+         window (--a, --k) on the real progress --p, so the drawing cannot run
+         ahead of the download: it IS the progress bar. */
+      .scr-plan {
+        position: absolute;
+        right: calc(var(--w) * 0.03);
+        top: calc(var(--w) * 0.105);
+        width: calc(var(--w) * 0.445);
+        height: calc(var(--w) * 0.4);
+        overflow: visible;
+        fill: none;
+        stroke: #7ff0d2;
+        stroke-width: 1.3;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 0 calc(var(--w) * 0.006) rgba(90, 240, 200, 0.75));
+      }
+      .scr-plan path {
+        stroke-dasharray: 1 1.2;
+        stroke-dashoffset: clamp(0, 1.02 - (var(--p) - var(--a)) * var(--k), 1.02);
+      }
+      .scr-plan .is-floor { stroke-width: 0.6; opacity: 0.4; }
+      .scr-plan .is-glass { stroke: none; fill: #7ff0d2; opacity: calc((var(--p) - 0.9) * 3); }
+      .boot.is-ready .scr-plan { animation: plan-lit 0.6s ease-out; }
+      @keyframes plan-lit { 30% { stroke: #fff; filter: drop-shadow(0 0 calc(var(--w) * 0.018) #7ff0d2); } }
+
+      /* The last thing on the tube: the desktop colour strikes, which is what
+         the room's monitor is showing when it takes over. */
+      .scr-desk {
+        position: absolute;
+        inset: 0;
+        background: #008080;
+        opacity: 0;
+      }
+      .boot.is-leaving .scr-desk { opacity: 1; animation: scr-desk 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+      .boot.is-leaving .scr { opacity: 0; transition: opacity 0.15s; }
+      @keyframes scr-desk {
+        0% { transform: scale(1, 0.004); background: #dffcff; }
+        55% { transform: none; background: #35a5a5; }
+        100% { transform: none; background: #008080; }
+      }
 
       /* The Windows 95 start-up strip: sliding bands, clipped to progress. */
       .scr-bar {
@@ -395,7 +446,7 @@
         left: 0;
         bottom: calc(var(--w) * 0.03);
         width: calc(var(--w) * 0.058);
-        transform: translateX(calc(var(--p) * var(--w) * 0.686));
+        transform: translateX(calc(var(--p) * var(--w) * 0.685));
       }
       .scr-run svg { display: block; width: 100%; height: auto; animation: boot-hop 0.28s steps(1) infinite; }
 
@@ -505,11 +556,12 @@
   </head>
   <body>
     <div id="boot" class="boot">
+      <div class="boot-bg"></div>
       <div class="boot-hud">
         <span class="boot-slab">Adarsh Sahu</span>
         <span class="boot-slab">Growth &amp; Strategy Intern @ NxtWave | NIT Jamshedpur '28</span>
         <span class="boot-row">
-          <a class="boot-link is-light" href="/?view=quick">Quick view</a>
+          <a class="boot-link is-light" href="/?view=quick">Recruiter view</a>
           <a class="boot-link" href="/?view=quick#resumes">R&eacute;sum&eacute;s</a>
         </span>
       </div>
@@ -524,14 +576,29 @@
                 <div class="scr">
                   <p class="scr-l" style="--n: 0">ASBIOS (C)2005 Sahu Adarsh Inc.</p>
                   <p class="scr-l" style="--n: 1">Checking RAM : 14000 OK</p>
-                  <p class="scr-l scr-gap" style="--n: 2">Starting Adarsh95...</p>
+                  <p class="scr-l scr-gap" style="--n: 2">Drawing the room</p>
                   <ol class="scr-steps scr-gap" id="boot-steps">
-                    <li class="scr-l" style="--n: 3" data-s="done"><span>Boot screen</span></li>
+                    <li class="scr-l" style="--n: 3" data-s="done"><span>Power</span></li>
                     <li class="scr-l" style="--n: 4" data-s="now"><span>App</span></li>
                     <li class="scr-l" style="--n: 5"><span>3D engine</span></li>
                     <li class="scr-l" style="--n: 6"><span>Room</span></li>
                     <li class="scr-l" style="--n: 7"><span>First frame</span></li>
                   </ol>
+                  <svg class="scr-plan" viewBox="0 0 200 150" aria-hidden="true">
+                  <rect class="is-glass" x="70" y="28" width="50" height="33" />
+                  <path class="is-floor" pathLength="1" style="--a: 0; --k: 9" d="M4 128 L196 128 M20 116 L180 116 M36 106 L164 106 M4 146 L62 100 M52 146 L82 100 M100 146 L100 100 M148 146 L118 100 M196 146 L138 100" />
+                  <path pathLength="1" style="--a: 0.08; --k: 5" d="M46 82 L142 82 L150 91 L38 91 Z M38 91 L38 95 L150 95 L150 91" />
+                  <path pathLength="1" style="--a: 0.16; --k: 5" d="M43 95 L43 131 M54 95 L54 124 M43 131 L54 124" />
+                  <path pathLength="1" style="--a: 0.2; --k: 4" d="M116 95 L116 131 L147 131 L147 95 M116 107 L147 107 M116 119 L147 119 M127 101 L136 101 M127 113 L136 113 M127 125 L136 125" />
+                  <path pathLength="1" style="--a: 0.3; --k: 4" d="M68 24 L122 24 Q125 24 125 27 L125 66 Q125 69 122 69 L68 69 Q65 69 65 66 L65 27 Q65 24 68 24 Z" />
+                  <path pathLength="1" style="--a: 0.38; --k: 4" d="M70 28 L120 28 L120 61 L70 61 Z" />
+                  <path pathLength="1" style="--a: 0.45; --k: 5" d="M74 69 L74 78 L118 78 L118 69 M70 84 L112 84 L115 89 L67 89 Z" />
+                  <path pathLength="1" style="--a: 0.55; --k: 4" d="M14 108 L34 108 L31 131 L17 131 Z M24 108 L22 58 M24 96 L12 72 M24 92 L36 68" />
+                  <path pathLength="1" style="--a: 0.62; --k: 4" d="M22 58 Q12 48 19 36 Q29 46 22 58 M12 72 Q2 68 2 56 Q13 60 12 72 M36 68 Q37 55 48 52 Q48 65 36 68 M23 82 Q12 84 6 91 Q18 94 23 82 M24 78 Q34 76 42 83 Q31 88 24 78" />
+                  <path pathLength="1" style="--a: 0.62; --k: 4" d="M136 82 L136 62 Q136 54 129 56 M124 62 L129 55 L134 61 Z" />
+                  <path pathLength="1" style="--a: 0.68; --k: 4" d="M166 54 Q180 50 184 58 L180 97 Q172 100 163 97 Z M156 98 L182 98 L184 104 L154 104 Z" />
+                  <path pathLength="1" style="--a: 0.76; --k: 5" d="M169 104 L169 122 M169 122 L153 131 M169 122 L186 131 M169 122 L169 134 M156 98 L153 84 L163 84" />
+                  </svg>
                   <div class="scr-bar scr-l" style="--n: 8">
                     <span class="scr-run">
                       <svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
@@ -550,6 +617,7 @@
                     <div class="scr-track"><div class="scr-fill"><i></i></div></div>
                   </div>
                 </div>
+                <div class="scr-desk"></div>
                 <div class="scr-flash"></div>
                 <div class="scr-scan"></div>
                 <div class="scr-roll"></div>
@@ -593,7 +661,7 @@
         >
           <span id="boot-label">Starting up</span> <span id="boot-pct">10%</span> <span class="boot-caret">_</span>
         </p>
-        <a class="boot-link" id="boot-slow" href="/?view=quick" hidden>Slow connection? Quick view has everything</a>
+        <a class="boot-link" id="boot-slow" href="/?view=quick" hidden>Slow connection? Recruiter view has everything</a>
       </div>
     </div>
 
@@ -605,7 +673,7 @@
         var noop = function () {}
         if (!el || getComputedStyle(el).display === 'none') {
           if (el) el.remove()
-          window.__boot = { stage: noop, ready: noop, remove: noop, leave: function (done) { if (done) done() } }
+          window.__boot = { stage: noop, ready: noop, remove: noop, leave: function (reveal, done) { if (reveal) reveal(); if (done) done() } }
           return
         }
 
@@ -641,12 +709,14 @@
            finished; between steps the bar creeps toward the next one without
            ever reaching it. */
         var AT = [0, 10, 25, 60, 85, 100]
-        var LABEL = ['', 'Starting up', 'Downloading the 3D room', 'Building the room around this monitor', 'Drawing the first frame', 'Ready']
+        var LABEL = ['', 'Starting up', 'Downloading the 3D room', 'Building the room', 'Drawing the first frame', 'Ready']
         var done = 1
         var p = 10
         var shown = -1
         var tStage = 0
         var gone = false
+        var leaving = 0
+        var from = null
         var t0 = performance.now()
         var last = t0
 
@@ -694,6 +764,11 @@
         })
 
         var TAU = 6.2832
+        var TURN_MS = 800
+        var scene = el.querySelector('.boot-scene')
+        function endScale() {
+          return Math.min(window.innerWidth * 0.92, (window.innerHeight * 0.8) / 0.769) / scene.offsetWidth
+        }
         function frame(now) {
           if (gone || !el.isConnected) return
           var raw = (now - last) / 1000
@@ -721,6 +796,21 @@
 
           var s = el.style
           s.setProperty('--p', (p / 100).toFixed(4))
+
+          /* Leaving: turn square to the camera and push in, ending on exactly
+             the frame the room's camera starts from (CameraRig, introStart). */
+          if (leaving) {
+            if (!from) from = [-18 + gx * 10 + swayY, -8 - gy * 6 + swayX, gx, gy]
+            var q = Math.min(1, (now - leaving) / TURN_MS)
+            var e = q * q * q * (q * (q * 6 - 15) + 10)
+            s.setProperty('--ry', (from[0] * (1 - e)).toFixed(3))
+            s.setProperty('--rx', (from[1] * (1 - e)).toFixed(3))
+            s.setProperty('--px', (from[2] * (1 - e)).toFixed(3))
+            s.setProperty('--py', (from[3] * (1 - e)).toFixed(3))
+            s.setProperty('--s', (1 + (endScale() - 1) * e).toFixed(4))
+            requestAnimationFrame(frame)
+            return
+          }
           s.setProperty('--ry', (-18 + gx * 10 + swayY).toFixed(2))
           s.setProperty('--rx', (-8 - gy * 6 + swayX).toFixed(2))
           s.setProperty('--px', gx.toFixed(3))
@@ -741,18 +831,25 @@
           /** n = how many of the five steps are finished (2 to 4). */
           stage: setDone,
           ready: function () { setDone(5) },
-          /** Cross-fade into the room, then call `done`. */
-          leave: function (done) {
+          /** Turn to face the camera, then hand over to the room.
+              `reveal` starts the room's camera; `done` runs once this is gone. */
+          leave: function (reveal, done) {
             if (gone) {
+              if (reveal) reveal()
               if (done) done()
               return
             }
             el.classList.add('is-leaving')
-            // A timer, not transitionend, which never fires in a background tab.
+            leaving = performance.now()
+            // Timers, not transitionend, which never fires in a background tab.
             setTimeout(function () {
-              remove()
-              if (done) done()
-            }, 950)
+              if (reveal) reveal()
+              setTimeout(function () { el.classList.add('is-gone') }, 90)
+              setTimeout(function () {
+                remove()
+                if (done) done()
+              }, 520)
+            }, TURN_MS + 20)
           },
           remove: remove,
         }

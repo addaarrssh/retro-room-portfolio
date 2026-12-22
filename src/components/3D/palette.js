@@ -19,8 +19,11 @@ export const LIGHT = {
 
   /* The sweep. Warm paper rather than the old blue-white — a neutral with a
      little warmth in it photographs as "studio", a cold one as "hospital". */
-  sweepFloor: '#ece8e1',
-  sweepTop: '#c8c3ba',
+  /* These are albedo, not the colour on screen: under a key of 3.6 the floor
+     lands near #e0d8ca. Any lighter and it clips to white and the window
+     light has nowhere to go. */
+  sweepFloor: '#b3a896',
+  sweepTop: '#a0937f',
 
   /* The desk used to be near-black (#3c3a37) on a warm-white sweep — roughly
      a 12:1 luminance ratio, which is a silhouette, not an object. Everything
@@ -71,8 +74,8 @@ export const LIGHT = {
 export const DARK = {
   id: 'DARK',
 
-  sweepFloor: '#1a1917',
-  sweepTop: '#0b0b0c',
+  sweepFloor: '#5a5148',
+  sweepTop: '#38332f',
 
   /* The same walnut desk and tan chair as by day. Night is a change of LIGHT,
      not of furniture: repainting them near-black made the room read as a
@@ -101,8 +104,8 @@ export const DARK = {
 export const OVERHEAD = {
   id: 'OVERHEAD',
 
-  sweepFloor: '#f2efe9',
-  sweepTop: '#d2cec6',
+  sweepFloor: '#b9b5ad',
+  sweepTop: '#a5a199',
 
   deskTop: '#46443f',
   deskWood: '#3b3935',

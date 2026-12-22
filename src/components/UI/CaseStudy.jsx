@@ -4,15 +4,13 @@ import { QV_CSS } from './quickViewStyles'
 
 /* One project told in full, at /work/<project>. Text lives in data/pages.js. */
 
-const BLUE = '#0066cc'
-
 export default function CaseStudy({ page }) {
   const project = projects.find((p) => p.id === page.projectId)
   return (
-    <div data-flat-site className="qv h-full w-full overflow-y-auto overflow-x-hidden bg-white text-[#1d1d1f] antialiased">
+    <div data-flat-site className="qv h-full w-full overflow-y-auto overflow-x-hidden antialiased">
       <style>{QV_CSS}</style>
       <nav className="mx-auto flex h-14 max-w-[760px] items-center justify-between px-5 text-[14px] font-medium">
-        <a href="/?view=quick#work" className="inline-flex items-center gap-1" style={{ color: BLUE }}>
+        <a href="/?view=quick#work" className="qv-link">
           <ChevronLeft size={16} /> All work
         </a>
         <a href="/?view=quick">{profile.name}</a>
@@ -22,7 +20,7 @@ export default function CaseStudy({ page }) {
         <p className="text-[15px] font-medium text-black/60">
           {project.title} · {project.year}
         </p>
-        <h1 className="mt-3 text-[clamp(2.25rem,7vw,4rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
+        <h1 className="mt-3 text-[clamp(2.25rem,7vw,4rem)] leading-[1.02]">
           {page.title}
         </h1>
         <p className="mt-6 text-[clamp(1.2rem,2.6vw,1.5rem)] leading-[1.4] text-black/65">{page.lede}</p>
@@ -37,7 +35,7 @@ export default function CaseStudy({ page }) {
               muted
               playsInline
               preload="none"
-              className="aspect-video w-full rounded-[20px] bg-black"
+              className="aspect-video w-full rounded-[6px] bg-black"
             />
             <figcaption className="mt-3 text-[14px] text-black/60">{page.video.caption}</figcaption>
           </figure>
@@ -79,7 +77,7 @@ export default function CaseStudy({ page }) {
                 loading="lazy"
                 width="1600"
                 height="900"
-                className="mt-8 h-auto w-full rounded-[20px]"
+                className="mt-8 h-auto w-full rounded-[6px]"
               />
             )}
           </section>
@@ -88,7 +86,7 @@ export default function CaseStudy({ page }) {
         <footer className="mt-20 border-t border-black/12 pt-8 text-[17px]">
           <p>
             Questions about this project?{' '}
-            <a href={`mailto:${profile.email}`} className="font-medium" style={{ color: BLUE }}>
+            <a href={`mailto:${profile.email}`} className="qv-link">
               {profile.email}
             </a>
           </p>
@@ -113,8 +111,7 @@ export function ProjectLinks({ project, showCaseStudy = false }) {
           href={l.href}
           {...(l.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
           aria-label={`${l.label}: ${project.title}`}
-          className="inline-flex items-center gap-1 py-1 text-[15px] font-medium"
-          style={{ color: BLUE }}
+          className="qv-link text-[15px]"
         >
           {l.label}
           {l.out && <ArrowUpRight size={16} />}

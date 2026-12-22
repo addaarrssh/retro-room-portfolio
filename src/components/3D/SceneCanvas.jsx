@@ -6,6 +6,7 @@ import CameraRig, { VIEWS } from './CameraRig'
 import RoomScene from './RoomScene'
 import CRTMonitor from './CRTMonitor'
 import WorldCursor from './WorldCursor'
+import { INTRO_MS } from './timing'
 import { COMPACT, TOUCH } from '../../hooks/useDevice'
 
 /* Laptops fetch post-processing alongside the scene; phones never ask for it. */
@@ -162,7 +163,6 @@ export default function SceneCanvas({
   viewState,
   appearance = 'LIGHT',
   era = 'MODERN',
-  onToggleEra,
   lampOn = true,
   pcPower = true,
   onToggleLamp,
@@ -296,7 +296,6 @@ export default function SceneCanvas({
           appearance={appearance}
           onToggleAppearance={onToggleAppearance}
           era={era}
-          onToggleEra={onToggleEra}
           lampOn={lampOn}
           pcPower={pcPower}
           onToggleLamp={onToggleLamp}
@@ -304,6 +303,7 @@ export default function SceneCanvas({
           onOpenApp={onOpenApp}
           onHoverProp={onHoverProp}
           muted={muted}
+          entered={entered}
         />
         {/* WorldCursor is unmounted. It drew a glowing blue orb on a plane in
             front of the desk that tracked the pointer, carried its own point
@@ -342,7 +342,7 @@ export default function SceneCanvas({
         </Suspense>
       )}
 
-      <StaticShadows token={`${appearance}|${era}|${lampOn}|${low}`} />
+      <StaticShadows token={`${appearance}|${era}|${lampOn}|${low}`} entered={entered} />
       {entered && !still && !paused && !PIN_TIER && (
         <PerformanceMonitor
           ms={300}
@@ -372,7 +372,7 @@ export default function SceneCanvas({
  * textures finish compiling over the first several frames, and a map captured
  * on frame one can be missing objects that had not drawn yet.
  */
-function StaticShadows({ token }) {
+function StaticShadows({ token, entered }) {
   const gl = useThree((s) => s.gl)
   const pending = useRef(0)
 
@@ -387,9 +387,15 @@ function StaticShadows({ token }) {
     pending.current = 45
   }, [token])
 
+  /* The furniture moves once, during the reveal, so its shadows have to. */
+  const movingUntil = useRef(0)
+  useEffect(() => {
+    if (entered) movingUntil.current = performance.now() + INTRO_MS + 400
+  }, [entered])
+
   useFrame(() => {
-    if (pending.current > 0) {
-      pending.current -= 1
+    if (pending.current > 0 || performance.now() < movingUntil.current) {
+      pending.current = Math.max(pending.current - 1, 2 * (performance.now() < movingUntil.current))
       gl.shadowMap.needsUpdate = true
     }
   })

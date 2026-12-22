@@ -34,6 +34,8 @@ test('the résumé button offers all three, and one on a role page', async ({ pa
   await page.goto('/?view=quick')
   await page.locator('header').getByRole('button', { name: 'Download résumé' }).click()
   await expect(page.locator('header a[download]')).toHaveCount(3)
+  // A trial click fails if anything, such as the photo, covers the menu.
+  for (const a of await page.locator('header a[download]').all()) await a.click({ trial: true, timeout: 4000 })
   await page.keyboard.press('Escape')
   await expect(page.locator('header a[download]')).toHaveCount(0)
   await page.goto('/supply-chain')

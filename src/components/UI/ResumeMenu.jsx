@@ -7,8 +7,8 @@ import { resumes } from '../../data/portfolio'
 export default function ResumeMenu({ resumeId, small }) {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
-  const size = small ? 'px-3.5 py-1.5 text-[12.5px]' : 'px-6 py-3 text-[15px]'
-  const button = `inline-flex items-center gap-1.5 rounded-full bg-[#0066cc] font-medium text-white transition-opacity hover:opacity-90 ${size}`
+  const size = small ? 'px-3.5 py-2 text-[13.5px]' : 'px-5 py-3 text-[15px]'
+  const button = `qv-btn ${size}`
 
   useEffect(() => {
     if (!open) return undefined
@@ -42,8 +42,8 @@ export default function ResumeMenu({ resumeId, small }) {
       </button>
       {open && (
         <ul
-          className={`absolute top-full z-40 mt-2 w-60 rounded-2xl bg-white p-1.5 text-left text-[#1d1d1f] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.3),0_0_0_1px_rgba(0,0,0,0.06)] ${
-            small ? 'right-0' : 'left-1/2 -translate-x-1/2'
+          className={`absolute top-full z-40 mt-2 w-60 qv-fresh rounded-[8px] bg-white p-1.5 text-left text-[#111113] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.35),0_0_0_1px_rgba(0,0,0,0.12)] ${
+            small ? 'right-0' : 'left-0'
           }`}
         >
           {resumes.map((r) => (
@@ -52,9 +52,9 @@ export default function ResumeMenu({ resumeId, small }) {
                 href={r.url}
                 download
                 onClick={() => setOpen(false)}
-                className="qv-item flex items-center justify-between rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-black/5"
+                className="qv-item flex items-center justify-between px-4 py-3 text-[15px] font-medium rounded-[5px] hover:bg-[#111113] hover:text-white"
               >
-                {r.label} <Download size={15} className="text-black/50" />
+                {r.label} <Download size={15} className="opacity-60" />
               </a>
             </li>
           ))}

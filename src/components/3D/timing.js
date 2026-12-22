@@ -6,5 +6,5 @@
 export const SIT_MS = 1500
 /** Seated → back in the room. */
 export const STAND_MS = 1250
-/** The reveal after START: the camera glides in from a wide, high shot. */
+/** The reveal: the camera pulls back from the monitor the boot screen became. */
 export const INTRO_MS = 2600

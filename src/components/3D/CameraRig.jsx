@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
-import { SCREEN, SEAT_Y, monitorViewDistance } from './layout'
+import { PANEL, SCREEN, SEAT_Y, monitorViewDistance } from './layout'
 import { INTRO_MS, SIT_MS, STAND_MS } from './timing'
 import { COMPACT } from '../../hooks/useDevice'
 
@@ -38,7 +38,9 @@ import { COMPACT } from '../../hooks/useDevice'
    next frame it gets.
    ========================================================================== */
 
-const ROOM_TARGET = [0, 0.85, 0]
+/* Aimed a little above the middle of the set, which leaves the top of the
+   frame to the name and links instead of running them over the monitor. */
+const ROOM_TARGET = [0, 0.97, 0]
 
 export const VIEWS = {
   ROOM: {
@@ -199,12 +201,22 @@ function flightPose(f, e, outPos, outTarget) {
   outPos.copy(outTarget).addScaledVector(_dir, len)
 }
 
-/* Where the camera waits behind the BIOS screen, relative to the room shot:
-   further back, higher and off to one side. The reveal is a slow descending
-   glide from here into the composed shot, so the first thing anyone sees of
-   the room is the room arriving — not a cut to a still. */
-const INTRO_OFFSET = [-1.9, 1.5, 4.6]
-const INTRO_TARGET = [0, 0.55, 0]
+/* THE MATCH CUT. The boot screen's last frame is its own monitor, square to
+   the camera and pushed in. The room starts on the same frame: this solves for
+   the distance at which the real casing covers exactly those pixels, then the
+   camera pulls back and the room turns out to have been around it all along.
+   The width rule (92% of the window, or 80% of its height) is the same one
+   `endScale` uses in index.html; change them together. */
+const CASE_W = PANEL.w + 0.2
+const CASE_ASPECT = 0.769
+const CASE_Y = PANEL.y - 0.05
+const CASE_Z = PANEL.z + PANEL.d / 2
+function introStart(fovDeg, size, pos, target) {
+  const px = Math.min(size.width * 0.92, (size.height * 0.8) / CASE_ASPECT)
+  const d = (CASE_W * size.height) / (2 * Math.tan((fovDeg * Math.PI) / 360) * px)
+  pos.set(0, CASE_Y, CASE_Z + d)
+  target.set(0, CASE_Y, CASE_Z)
+}
 
 export default function CameraRig({ viewState, entered = true }) {
   const { camera, size } = useThree()
@@ -319,26 +331,21 @@ export default function CameraRig({ viewState, entered = true }) {
     }
   }, [])
 
-  /* The reveal. Until START is pressed the camera is parked at the intro pose
-     (behind an opaque loading screen, so nobody sees it); the moment it is
-     pressed it glides into the room shot while the screen fades. */
+  /* The reveal. Until then the camera waits on the finished room shot, behind
+     the opaque boot screen, so everything in frame is compiled and warm. */
   const introStarted = useRef(false)
   useEffect(() => {
     if (!entered || introStarted.current) return
     introStarted.current = true
     const f = flight.current
-    f.from.set(
-      roomPos.current[0] + INTRO_OFFSET[0],
-      roomPos.current[1] + INTRO_OFFSET[1],
-      roomPos.current[2] + INTRO_OFFSET[2],
-    )
-    f.fromTarget.set(...INTRO_TARGET)
+    introStart(fov, size, f.from, f.fromTarget)
     f.to.set(...roomPos.current)
     f.toTarget.set(...ROOM_TARGET)
     f.kind = 'intro'
     f.duration = INTRO_MS
     f.startedAt = performance.now()
     f.active = true
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entered])
 
   /* A FLIGHT STARTS ON A VIEW CHANGE, AND ON NOTHING ELSE.
@@ -393,21 +400,17 @@ export default function CameraRig({ viewState, entered = true }) {
   const step = (state, delta) => {
     const f = flight.current
 
-    /* Behind the BIOS screen: hold the intro pose. */
+    /* Behind the boot screen: hold the room shot. */
     if (!entered && !f.active) {
-      camera.position.set(
-        roomPos.current[0] + INTRO_OFFSET[0],
-        roomPos.current[1] + INTRO_OFFSET[1],
-        roomPos.current[2] + INTRO_OFFSET[2],
-      )
-      f.target.set(...INTRO_TARGET)
+      camera.position.set(...roomPos.current)
+      f.target.set(...ROOM_TARGET)
       camera.lookAt(f.target)
       return
     }
 
     if (f.active) {
       const t = Math.min(1, (performance.now() - f.startedAt) / f.duration)
-      const eased = f.kind === 'intro' ? smootherstep(easeOutCubic(t) * 0.35 + t * 0.65) : smootherstep(t)
+      const eased = f.kind === 'intro' ? smootherstep(easeOutCubic(t) * 0.25 + t * 0.75) : smootherstep(t)
 
       flightPose(f, eased, camera.position, f.target)
 

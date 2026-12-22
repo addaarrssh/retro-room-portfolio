@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, ChevronRight, Download, Mail, MapPin, Monitor } from 'lucide-react'
+import { ArrowUpRight, Check, Download, Mail, Plus } from 'lucide-react'
 import {
   aboutParagraphs,
   education,
@@ -11,7 +11,6 @@ import {
   profile,
   projects,
   skillGroups,
-  timeline,
   toolbelt,
 } from '../../data/portfolio'
 import { FEATURED, rolePages } from '../../data/pages'
@@ -20,19 +19,20 @@ import ResumeMenu from './ResumeMenu'
 import { QV_CSS } from './quickViewStyles'
 
 /* ==========================================================================
-   FlatSite — the portfolio without the room.
+   FlatSite: the portfolio without the room.
 
-   Served at /?view=quick, to anything without WebGL, and to anyone their OS for reduced motion. The role pages (/data-science, /supply-chain,
-   /production) are this page with that role's projects and résumé first. Same content as the room, from
-   data/portfolio.js, laid out like a product page: large type, generous
-   space, light and dark bands, one photograph doing the emotional work.
+   Served at /?view=quick, to anything without WebGL, and to anyone who has
+   asked their OS for reduced motion. The role pages (/data-science,
+   /supply-chain, /production) are this page with that role's projects and
+   résumé first. Same content as the room, from data/portfolio.js.
+
+   Built to be skimmed: who, proof, work, experience, résumé, contact. White,
+   one accent, and every project laid out the same way so the eye learns the
+   pattern once. The motion is described in quickViewStyles.js.
 
    It scrolls inside its own container (html/body are overflow:hidden for the
    3D build), so the sticky nav and anchor jumps are scoped to that element.
    ========================================================================== */
-
-const INK = '#1d1d1f'
-const BLUE = '#0066cc'
 
 const GithubIcon = ({ size = 16 }) => (
   <svg
@@ -57,11 +57,21 @@ const NAV = [
   { id: 'about', label: 'About' },
 ]
 
+const STATS = [
+  [27, 'K+', 'students on the platform'],
+  [10, '×', 'monthly revenue in 5 months, approx.'],
+  [18, 'K+', 'AI helper runs in 4 months'],
+  [14, 'K+', 'OA questions in the bank'],
+]
+
+const WRAP = 'mx-auto max-w-[1160px] px-5 sm:px-8'
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export default function FlatSite({ reason, role }) {
   const scroller = useRef(null)
   const [copied, setCopied] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const [showAll, setShowAll] = useState(false)
+  const active = useActiveSection(scroller)
 
   // The page scrolls inside its own container, so the browser's own jump to
   // #resumes happens before React has rendered the target. Do it ourselves.
@@ -70,17 +80,9 @@ export default function FlatSite({ reason, role }) {
     if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' })
   }, [])
 
-  useEffect(() => {
-    const el = scroller.current
-    if (!el) return undefined
-    const onScroll = () => setScrolled(el.scrollTop > 8)
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => el.removeEventListener('scroll', onScroll)
-  }, [])
-
   const jump = (e, id) => {
     e.preventDefault()
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' })
     history.replaceState(null, '', `#${id}`)
   }
 
@@ -96,565 +98,453 @@ export default function FlatSite({ reason, role }) {
   const more = projects.filter((p) => !ids.includes(p.id))
 
   return (
-    <div
-      ref={scroller}
-      data-flat-site
-      className="qv h-full w-full overflow-y-auto overflow-x-hidden bg-white antialiased"
-      style={{ color: INK }}
-    >
+    <div ref={scroller} data-flat-site className="qv h-full w-full overflow-y-auto overflow-x-hidden antialiased">
       <style>{QV_CSS}</style>
 
-      {/* ------------------------------------------------------------ nav */}
-      <nav
-        className={`sticky top-0 z-30 transition-[background-color,box-shadow] duration-300 ${
-          scrolled
-            ? 'bg-white/72 shadow-[0_1px_0_rgba(0,0,0,0.08)] backdrop-blur-xl backdrop-saturate-150'
-            : 'bg-white/0'
-        }`}
-      >
-        <div className="mx-auto flex h-12 max-w-[1080px] items-center justify-between px-5 sm:px-8">
-          <a
-            href="#top"
-            onClick={(e) => jump(e, 'top')}
-            className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em]"
-          >
-            <img src={profile.avatar} alt="" className="h-6 w-6 rounded-full object-cover" />
+      <nav className="sticky top-0 z-30 border-b border-black/10 bg-white">
+        <div className={`${WRAP} flex h-14 items-center justify-between`}>
+          <a href="#top" onClick={(e) => jump(e, 'top')} className="text-[16px] font-bold tracking-[-0.01em]">
             {profile.name}
           </a>
           <div className="flex items-center gap-7">
-            <div className="hidden items-center gap-7 md:flex">
-              {NAV.map((n) => (
-                <a
-                  key={n.id}
-                  href={`#${n.id}`}
-                  onClick={(e) => jump(e, n.id)}
-                  className="text-[12.5px] text-black/70 transition-colors hover:text-black"
-                >
-                  {n.label}
-                </a>
-              ))}
-            </div>
+            <NavLinks active={active} jump={jump} />
+            {reason === 'quick' && (
+              <a href="/" className="qv-link hidden text-[14px] sm:inline-flex">
+                3D room
+              </a>
+            )}
             <ResumeMenu small resumeId={role?.resumeId} />
           </div>
         </div>
       </nav>
 
-      {/* ----------------------------------------------------------- hero */}
-      <header id="top" className="scroll-mt-12">
-        <div className="mx-auto max-w-[1080px] px-5 pb-10 pt-14 text-center sm:px-8 sm:pt-20">
-          <p className="qv-rise text-[17px] font-semibold sm:text-[21px]" style={{ '--d': '0ms' }}>
-            {experience.title} at {experience.org}
-            <span className="block text-black/65 sm:inline">
-              <span className="hidden sm:inline"> · </span>NIT Jamshedpur ’28
+      {/* ----------------------------------------------------------- who */}
+      <header id="top" className={`${WRAP} pt-10 sm:pt-16`}>
+        <h1 className="text-[clamp(3.25rem,13vw,9rem)] leading-[0.92]">
+          {profile.name.split(' ').map((w, i) => (
+            <span key={w}>
+              {i > 0 && ' '}
+              <span className="qv-name" style={{ '--d': `${i * 90}ms` }}>
+                <span>{w}</span>
+              </span>
             </span>
-          </p>
-          <h1
-            className="qv-rise mt-3 text-[clamp(3rem,11vw,6rem)] font-semibold leading-[0.98] tracking-[-0.035em]"
-            style={{ '--d': '80ms' }}
-          >
-            {profile.name}.
-          </h1>
-          <p
-            className="qv-rise mx-auto mt-6 max-w-[34ch] text-[clamp(1.2rem,2.6vw,1.65rem)] font-medium leading-[1.3] tracking-[-0.015em] text-black/65"
-            style={{ '--d': '160ms' }}
-          >
-            {role?.line ??
-              'I build things that get used: honest ML, supply-chain optimisation and live platforms that ran real competitions.'}
-          </p>
-
-          <div
-            className="qv-rise relative z-20 mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-4"
-            style={{ '--d': '240ms' }}
-          >
+          ))}
+        </h1>
+        <div className="qv-in relative z-20 mt-7 grid items-end gap-8 lg:grid-cols-[1fr_auto]" style={{ '--d': '220ms' }}>
+          <div>
+            <p className="max-w-[36ch] text-[clamp(1.25rem,2.3vw,1.65rem)] font-medium leading-[1.3] tracking-[-0.015em]">
+              {role?.line ??
+                'I build things that get used: honest ML, supply-chain optimisation and live platforms that ran real competitions.'}
+            </p>
+            <p className="mt-4 text-[16px] text-black/65">
+              {experience.title} at {experience.org}. {education.degree}, NIT Jamshedpur ’28.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
             <ResumeMenu resumeId={role?.resumeId} />
-            <button
-              onClick={copyEmail}
-              className="group flex items-center gap-1 text-[15px] font-medium"
-              style={{ color: BLUE }}
-            >
-              {copied ? 'Email copied' : 'Copy email'}
-              {copied ? <Check size={16} /> : <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" />}
+            <button type="button" onClick={copyEmail} className="qv-btn is-plain px-5 py-3 text-[15px]">
+              {copied ? <Check size={16} /> : <Mail size={16} />}
+              <span aria-live="polite">{copied ? 'Email copied' : 'Copy email'}</span>
             </button>
           </div>
-          <p className="qv-rise mt-8 flex flex-wrap items-center justify-center gap-x-4 text-[15px] text-black/65" style={{ '--d': '300ms' }}>
-            <span className="w-full sm:w-auto">See my work for</span>
-            {Object.entries(rolePages).map(([path, r]) => (
-              <span key={path}>
-                {r === role ? (
-                  <span aria-current="page" className="font-medium" style={{ color: INK }}>
-                    {r.label}
-                  </span>
-                ) : (
-                  <a href={path} className="inline-block py-1.5 font-medium" style={{ color: BLUE }}>
-                    {r.label}
-                  </a>
-                )}
-              </span>
-            ))}
-          </p>
         </div>
 
-        <div className="mx-auto max-w-[1240px] px-3 sm:px-6">
-          <div className="qv-photo relative overflow-hidden rounded-[28px] sm:rounded-[36px]">
-            <img
-              src="/portrait.jpg"
-              srcSet="/portrait-1000.jpg 1000w, /portrait.jpg 2000w"
-              sizes="(max-width: 1240px) 100vw, 1240px"
-              alt={`${profile.name} on a hilltop above a valley road near Jamshedpur`}
-              className="aspect-[4/5] w-full object-cover object-[38%_50%] sm:aspect-[16/9] sm:object-[50%_55%]"
-              fetchPriority="high"
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 text-white sm:p-8">
-              <div className="flex items-center gap-1.5 text-[13px] font-medium text-white/90 sm:text-[14px]">
-                <MapPin size={14} />
-                {profile.location}
-              </div>
-              <div className="flex items-center gap-2">
-                <IconLink href={profile.github} label="GitHub">
-                  <GithubIcon size={15} />
-                </IconLink>
-                <IconLink href={profile.linkedin} label="LinkedIn">
-                  <span className="text-[13px] font-semibold">in</span>
-                </IconLink>
-                <IconLink href={`mailto:${profile.email}`} label="Email">
-                  <Mail size={15} />
-                </IconLink>
-              </div>
-            </div>
-          </div>
+        <div className="qv-photo mt-10 overflow-hidden rounded-[6px]">
+          <img
+            src="/portrait.jpg"
+            srcSet="/portrait-1000.jpg 1000w, /portrait.jpg 2000w"
+            sizes="(max-width: 1160px) 100vw, 1160px"
+            alt={`${profile.name} on a hilltop above a valley road near Jamshedpur`}
+            className="aspect-[4/3] w-full object-cover object-[38%_45%] sm:aspect-[5/2] sm:object-[50%_50%]"
+            fetchPriority="high"
+          />
         </div>
+
+        <p className="mt-5 flex flex-wrap items-center gap-x-6 text-[16px]">
+          <span className="text-black/65">See my work for</span>
+          {Object.entries(rolePages).map(([path, r]) =>
+            r === role ? (
+              <span key={path} aria-current="page" className="py-1 font-bold" style={{ color: 'var(--accent)' }}>
+                {r.label}
+              </span>
+            ) : (
+              <a key={path} href={path} className="qv-link">
+                {r.label}
+              </a>
+            ),
+          )}
+        </p>
       </header>
 
-      {/* ------------------------------------------------- numbers band */}
-      <section className="mx-auto max-w-[1080px] px-5 py-24 sm:px-8 sm:py-32">
-        <p className="max-w-[22ch] text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
-          Part of the team that grew a platform{' '}
-          <span style={{ color: BLUE }}>3.5×</span> in five months.
-        </p>
-        <dl className="mt-16 grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
-          {[
-            ['27K+', 'students on the platform'],
-            ['~10×', 'monthly revenue in 5 months'],
-            ['18K+', 'AI helper runs in 4 months'],
-            ['14K+', 'OA questions in the bank'],
-          ].map(([v, l]) => (
-            <div key={l} className="border-t border-black/10 pt-5">
-              <dt className="sr-only">{l}</dt>
-              <dd className="text-[clamp(2.25rem,4.5vw,3.25rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums">
-                {v}
+      {/* --------------------------------------------------------- proof */}
+      <section className={`${WRAP} pb-6 pt-16 sm:pt-24`}>
+        <h2 className="max-w-[24ch] text-[clamp(1.6rem,3.4vw,2.5rem)] leading-[1.1]">
+          At NxtWave, I’m part of the team that grew a platform 3.5× in five months.
+        </h2>
+        <dl className="mt-9 grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4">
+          {STATS.map(([n, unit, label]) => (
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt className="mt-2 text-[15px] leading-snug text-black/65">{label}</dt>
+              <dd className="text-[clamp(2.25rem,4.4vw,3.25rem)] font-extrabold leading-none tracking-[-0.035em]">
+                <CountUp to={n} />
+                {unit}
               </dd>
-              <dd className="mt-3 text-[15px] leading-snug text-black/65">{l}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      {/* ------------------------------------------------------- work */}
-      <section id="work" className="scroll-mt-12 bg-[#f5f5f7] py-24 sm:py-32">
-        <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
-          <SectionHead title="Selected work." lede="Built end to end, evaluated honestly, and in two cases run live in front of real users." />
-
-          <div className="mt-14 grid gap-5 lg:grid-cols-2">
-            {featured.map((p, i) => (
-              <ProjectPanel key={p.id} p={p} wide={i === 0 || i === featured.length - 1} />
+      {/* ---------------------------------------------------------- work */}
+      <section id="work" className={`${WRAP} scroll-mt-14 pt-16 sm:pt-20`}>
+        <h2 className="pb-8 text-[clamp(2.25rem,5vw,3.5rem)] leading-none">Selected work</h2>
+        {featured.map((p) => (
+          <Project key={p.id} p={p} />
+        ))}
+        <div className="qv-rule" />
+        {showAll ? (
+          <div className="grid gap-x-12 sm:grid-cols-2">
+            {more.map((p, i) => (
+              <ProjectRow key={p.id} p={p} i={i} />
             ))}
           </div>
+        ) : (
+          <button type="button" onClick={() => setShowAll(true)} className="qv-btn is-plain mt-8 px-5 py-3 text-[15px]">
+            Show all {projects.length} projects
+          </button>
+        )}
+      </section>
 
-          {showAll ? (
-            <div className="mt-16 grid gap-x-10 sm:grid-cols-2">
-              {more.map((p) => (
-                <ProjectRow key={p.id} p={p} />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-12 text-center">
-              <button
-                type="button"
-                onClick={() => setShowAll(true)}
-                className="rounded-full border border-black/20 bg-white px-6 py-3 text-[15px] font-medium transition-colors hover:border-black/50"
+      {/* ---------------------------------------------------- experience */}
+      <Section id="experience" title="Experience">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-12">
+          <div>
+            <h3 className="text-[24px] leading-tight">{experience.title}</h3>
+            <p className="mt-1 text-[17px] font-bold" style={{ color: 'var(--accent)' }}>
+              {experience.org}
+            </p>
+            <p className="mt-3 text-[15px] leading-relaxed text-black/65">
+              {experience.period}
+              <br />
+              {experience.context}
+              <br />
+              {experience.location}
+            </p>
+          </div>
+          <ul className="space-y-4">
+            {['growth', 'pipeline', 'ai', 'mock', 'reports'].map((k) => (
+              <li key={k} className="text-[17px] leading-[1.55]">
+                {experience.bullets[k]}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <h3 className="mt-16 text-[24px]">Competitions and leadership</h3>
+        <div className="mt-6 grid gap-x-12 gap-y-7 sm:grid-cols-2">
+          {competitionsAndLeadership.competitions.map((c) => (
+            <Fact key={c.title} title={c.title}>
+              {c.detail}
+            </Fact>
+          ))}
+          {competitionsAndLeadership.leadership.map((l) => (
+            <Fact key={l.role + l.org} title={`${l.role}, ${l.org}`}>
+              {l.detail}
+            </Fact>
+          ))}
+        </div>
+      </Section>
+
+      {/* --------------------------------------------------------- about */}
+      <Section id="about" title="About">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-12">
+          <div>
+            <h3 className="text-[24px] leading-tight">{education.institution}</h3>
+            <p className="mt-2 text-[16px] leading-relaxed text-black/65">
+              {education.degree}
+              <br />
+              {education.startYear} to {education.endYear}, CGPA {education.cgpa}
+            </p>
+            {education.school && <p className="mt-2 text-[15px] leading-relaxed text-black/65">{education.school}</p>}
+          </div>
+          <div className="space-y-5">
+            {aboutParagraphs.map((para, i) => (
+              <p
+                key={i}
+                className={
+                  i === 0
+                    ? 'text-[clamp(1.25rem,2.2vw,1.6rem)] font-medium leading-[1.35] tracking-[-0.015em]'
+                    : 'max-w-[68ch] text-[17px] leading-[1.6]'
+                }
               >
-                Show all {projects.length} projects
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* -------------------------------------------------- experience */}
-      <section id="experience" className="scroll-mt-12 bg-black py-24 text-white sm:py-32">
-        <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-[clamp(2.5rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
-              Experience.
-            </h2>
-            <span className="text-[15px] text-white/70">{experience.period}</span>
-          </div>
-
-          <div className="mt-14 grid gap-12 lg:grid-cols-[1fr_1.35fr]">
-            <div>
-              <p className="text-[clamp(1.6rem,3vw,2.2rem)] font-semibold leading-[1.15] tracking-[-0.02em]">
-                {experience.title}
-                <br />
-                <span className="text-white/70">{experience.org}</span>
+                {para}
               </p>
-              <p className="mt-5 text-[15px] leading-relaxed text-white/70">
-                {experience.context} · {experience.location}
-              </p>
-            </div>
-            <ul className="divide-y divide-white/12 border-y border-white/12">
-              {['growth', 'pipeline', 'ai', 'mock', 'reports'].map((k) => (
-                <li key={k} className="py-5 text-[16px] leading-[1.55] text-white/85">
-                  {experience.bullets[k]}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <h3 className="mt-24 text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.02em]">
-            Competitions and leadership.
-          </h3>
-          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
-            {competitionsAndLeadership.competitions.map((c) => (
-              <div key={c.title} className="border-t border-white/12 py-6">
-                <div className="text-[17px] font-semibold">{c.title}</div>
-                <p className="mt-1.5 text-[15px] leading-[1.55] text-white/70">{c.detail}</p>
-              </div>
-            ))}
-            {competitionsAndLeadership.leadership.map((l) => (
-              <div key={l.role + l.org} className="border-t border-white/12 py-6">
-                <div className="text-[17px] font-semibold">
-                  {l.role} <span className="font-normal text-white/70">· {l.org}</span>
-                </div>
-                <p className="mt-1.5 text-[15px] leading-[1.55] text-white/70">{l.detail}</p>
-              </div>
             ))}
           </div>
         </div>
-      </section>
 
-      {/* ------------------------------------------------------- about */}
-      <section id="about" className="scroll-mt-12 py-24 sm:py-32">
-        <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-            <div>
-              <img
-                src={profile.avatar}
-                alt={profile.name}
-                className="h-28 w-28 rounded-full object-cover shadow-[0_12px_30px_-10px_rgba(0,0,0,0.35)]"
-              />
-              <h2 className="mt-8 text-[clamp(2.5rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
-                About.
-              </h2>
-            </div>
-            <div className="space-y-6">
-              {aboutParagraphs.map((para, i) => (
-                <p
-                  key={i}
-                  className={
-                    i === 0
-                      ? 'text-[clamp(1.35rem,2.4vw,1.75rem)] font-medium leading-[1.35] tracking-[-0.015em]'
-                      : 'text-[17px] leading-[1.6] text-black/65'
-                  }
-                >
-                  {para}
-                </p>
-              ))}
-            </div>
-          </div>
+        <h3 className="mt-16 text-[24px]">How I work</h3>
+        <div className="mt-6 grid gap-x-12 gap-y-7 sm:grid-cols-2">
+          {principles.map((pr) => (
+            <Fact key={pr.title} title={pr.title}>
+              {pr.body}
+            </Fact>
+          ))}
+        </div>
+      </Section>
 
-          <div className="mt-20 rounded-[28px] bg-[#f5f5f7] p-7 sm:p-10">
-            <div className="flex flex-wrap items-start justify-between gap-6">
-              <div>
-                <div className="text-[clamp(1.35rem,2.6vw,1.85rem)] font-semibold tracking-[-0.02em]">
-                  {education.institution}
-                </div>
-                <div className="mt-1 text-[17px] text-black/60">{education.degree}</div>
-              </div>
-              <div className="flex gap-10">
-                <Figure value={education.cgpa} label="CGPA" />
-                <Figure value={`’${String(education.endYear).slice(2)}`} label={`${education.startYear} – ${education.endYear}`} />
-              </div>
-            </div>
-            <p className="mt-6 max-w-[70ch] text-[15px] leading-[1.6] text-black/60">{education.note}</p>
-            {education.school && (
-              <p className="mt-2 text-[15px] leading-[1.6] text-black/65">{education.school}</p>
+      <Section title="Skills">
+        <dl className="space-y-6">
+          {skillGroups.map((g) => (
+            <SpecRow key={g.id} label={g.label} items={g.skills.map((s) => s.name)} />
+          ))}
+          <SpecRow label="Toolbelt" items={toolbelt} />
+          <SpecRow label="Learning now" items={learningNow} />
+        </dl>
+      </Section>
+
+      {/* ------------------------------------------------------- résumés */}
+      <Section id="resumes" title="Résumés">
+        <div>
+          {resumes.map((r) => (
+            <a
+              key={r.id}
+              href={r.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group grid items-center gap-x-12 gap-y-1 border-b border-black/15 py-6 transition-colors duration-200 first:pt-0 hover:text-[var(--accent)] sm:grid-cols-[1fr_1.7fr_auto]"
+            >
+              <span className="text-[24px] font-extrabold tracking-[-0.03em]">{r.label}</span>
+              <span className="text-[16px] text-black/65">{r.description}</span>
+              <span className="mt-2 inline-flex items-center gap-2 text-[15px] font-bold sm:mt-0">
+                <Download size={17} className="transition-transform duration-300 group-hover:translate-y-0.5" />
+                PDF
+              </span>
+            </a>
+          ))}
+        </div>
+      </Section>
+
+      {/* ------------------------------------------------------- contact */}
+      <footer className="mt-20 text-white sm:mt-28" style={{ background: 'var(--ink)' }}>
+        <div className={`${WRAP} pb-8 pt-16 sm:pt-24`}>
+          <h2 className="text-[clamp(3rem,10vw,7rem)] leading-[0.92]">Let’s talk</h2>
+          <p className="mt-6 max-w-[44ch] text-[clamp(1.1rem,2vw,1.35rem)] leading-[1.4] text-white/75">
+            {profile.availability}.
+          </p>
+          <a
+            href={`mailto:${profile.email}`}
+            className="qv-link mt-8 break-all text-[clamp(1.15rem,3.2vw,2rem)] tracking-[-0.02em] hover:!text-white"
+          >
+            {profile.email}
+          </a>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-[16px]">
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="qv-link hover:!text-white">
+              LinkedIn <ArrowUpRight size={16} />
+            </a>
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="qv-link hover:!text-white">
+              <GithubIcon size={15} /> GitHub
+            </a>
+            {reason === 'quick' && (
+              <a href="/" className="qv-link hover:!text-white">
+                Visit the 3D room
+              </a>
             )}
           </div>
 
-          {/* principles */}
-          <h3 className="mt-24 text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.02em]">
-            How I work.
-          </h3>
-          <div className="mt-8 grid gap-x-12 gap-y-10 sm:grid-cols-2">
-            {principles.map((pr) => (
-              <div key={pr.title}>
-                <div className="text-[19px] font-semibold leading-snug tracking-[-0.01em]">{pr.title}</div>
-                <p className="mt-2 text-[16px] leading-[1.6] text-black/60">{pr.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------ skills */}
-      <section className="bg-[#f5f5f7] py-24 sm:py-32">
-        <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
-          <SectionHead title="Skills." lede="From my projects, internship and coursework." />
-          <dl className="mt-14 divide-y divide-black/10 border-y border-black/10">
-            {skillGroups.map((g) => (
-              <SpecRow key={g.id} label={g.label} items={g.skills.map((s) => s.name)} />
-            ))}
-            <SpecRow label="Toolbelt" items={toolbelt} />
-            <SpecRow label="Learning now" items={learningNow} muted />
-          </dl>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------- timeline */}
-      <section className="py-24 sm:py-32">
-        <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
-          <SectionHead title="Timeline." />
-          <ol className="mt-14 divide-y divide-black/10 border-y border-black/10">
-            {timeline.map((t) => (
-              <li key={t.year + t.title} className="grid gap-2 py-8 sm:grid-cols-[220px_1fr] sm:gap-10">
-                <div className="text-[15px] font-medium tabular-nums text-black/65">{t.year}</div>
-                <div>
-                  <div className="text-[19px] font-semibold tracking-[-0.01em]">{t.title}</div>
-                  <div className="mt-0.5 text-[15px] text-black/65">{t.org}</div>
-                  <p className="mt-3 max-w-[68ch] text-[16px] leading-[1.6] text-black/65">{t.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ----------------------------------------------------- résumés */}
-      <section id="resumes" className="scroll-mt-12 bg-[#f5f5f7] py-24 sm:py-32">
-        <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
-          <SectionHead
-            title="Three résumés. One for each role."
-            lede="One page each, PDF. Pick the one that matches the position."
-            center
-          />
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {resumes.map((r) => (
-              <a
-                key={r.id}
-                href={r.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col rounded-[28px] bg-white p-8 shadow-[0_2px_4px_rgba(0,0,0,0.02),0_12px_40px_-12px_rgba(0,0,0,0.12)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_4px_8px_rgba(0,0,0,0.03),0_28px_60px_-16px_rgba(0,0,0,0.22)]"
-              >
-                <div className="text-[clamp(1.6rem,2.6vw,2rem)] font-semibold leading-tight tracking-[-0.025em]">
-                  {r.label}
-                </div>
-                <p className="mt-3 flex-1 text-[15px] leading-[1.55] text-black/65">{r.description}</p>
-                <span
-                  className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-medium"
-                  style={{ color: BLUE }}
-                >
-                  <Download size={16} />
-                  Download PDF
-                  <ChevronRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------ footer */}
-      <footer className="bg-white">
-        <div className="mx-auto max-w-[1080px] px-5 py-24 text-center sm:px-8 sm:py-32">
-          <h2 className="text-[clamp(2.75rem,8vw,5rem)] font-semibold leading-[1] tracking-[-0.04em]">
-            Let’s talk.
-          </h2>
-          <p className="mx-auto mt-5 max-w-[40ch] text-[clamp(1.1rem,2vw,1.35rem)] leading-[1.4] text-black/65">
-            {profile.availability}.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={copyEmail}
-              className="flex items-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium text-white transition-opacity hover:opacity-90"
-              style={{ background: BLUE }}
-            >
-              {copied ? <Check size={16} /> : <Mail size={16} />}
-              {copied ? 'Copied' : profile.email}
-            </button>
-            <a
-              href={profile.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-black/15 px-6 py-3 text-[15px] font-medium transition-colors hover:border-black/40"
-            >
-              LinkedIn
-            </a>
-            <a
-              href={profile.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 rounded-full border border-black/15 px-6 py-3 text-[15px] font-medium transition-colors hover:border-black/40"
-            >
-              <GithubIcon size={15} /> GitHub
-            </a>
-          </div>
-
-          {reason === 'quick' && (
-            <a
-              href="/"
-              className="mt-10 inline-flex items-center gap-1.5 text-[15px] font-medium"
-              style={{ color: BLUE }}
-            >
-              <Monitor size={16} /> Enter the 3D room <ChevronRight size={15} />
-            </a>
-          )}
-
           {/* Honest about what they are not seeing, and why. */}
           {reason !== 'no-webgl' && reason !== 'quick' && (
-            <p className="mx-auto mt-10 max-w-[52ch] text-[14px] leading-relaxed text-black/65">
-              There is a 3D version of this portfolio: a workspace you can look around, with a
-              desktop you can actually use. Open this page on a laptop to see it.
+            <p className="mt-10 max-w-[52ch] text-[15px] leading-relaxed text-white/70">
+              There is a 3D version of this portfolio: a workspace you can look around, with a desktop you can
+              actually use. Open this page on a laptop to see it.
             </p>
           )}
-        </div>
-        <div className="border-t border-black/10">
-          <div className="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 px-5 py-6 text-[12px] text-black/65 sm:px-8">
-            <span>© {new Date().getFullYear()} {profile.name}</span>
-            <span>{profile.location}</span>
-          </div>
+          <p className="mt-16 text-[14px] text-white/65">
+            © {new Date().getFullYear()} {profile.name}, {profile.location}
+          </p>
         </div>
       </footer>
     </div>
   )
 }
 
-/* ------------------------------------------------------------ pieces */
+/* Which section is being read: the last one whose top has passed a third of
+   the way down the page. */
+function useActiveSection(scroller) {
+  const [active, setActive] = useState(null)
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return undefined
+    const read = () => {
+      const line = el.clientHeight / 3
+      let now = null
+      for (const n of NAV) {
+        const top = document.getElementById(n.id)?.getBoundingClientRect().top
+        if (top !== undefined && top <= line) now = n.id
+      }
+      setActive(now)
+    }
+    read()
+    el.addEventListener('scroll', read, { passive: true })
+    return () => el.removeEventListener('scroll', read)
+  }, [scroller])
+  return active
+}
 
-function SectionHead({ title, lede, center }) {
+function NavLinks({ active, jump }) {
+  const box = useRef(null)
+  const line = useRef(null)
+  useEffect(() => {
+    const a = active && box.current?.querySelector(`[href="#${active}"]`)
+    if (a) line.current.style.transform = `translateX(${a.offsetLeft}px) scaleX(${a.offsetWidth})`
+    line.current.style.opacity = a ? 1 : 0
+  }, [active])
   return (
-    <div className={center ? 'mx-auto max-w-[760px] text-center' : 'max-w-[760px]'}>
-      <h2 className="text-[clamp(2.5rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
-        {title}
-      </h2>
-      {lede && (
-        <p className="mt-5 text-[clamp(1.1rem,2vw,1.35rem)] leading-[1.4] text-black/65">{lede}</p>
-      )}
+    <div ref={box} className="qv-nav relative hidden items-center gap-7 md:flex">
+      {NAV.map((n) => (
+        <a
+          key={n.id}
+          href={`#${n.id}`}
+          onClick={(e) => jump(e, n.id)}
+          aria-current={active === n.id ? 'true' : undefined}
+          className="text-[14px] font-medium"
+        >
+          {n.label}
+        </a>
+      ))}
+      <span ref={line} className="qv-nav-line" style={{ opacity: 0 }} aria-hidden="true" />
     </div>
   )
 }
 
-function IconLink({ href, label, children }) {
+/* Counts to a number once, the first time it is seen. The real number is what
+   is rendered, so it is right with no script, in a print and to a reader. */
+function CountUp({ to }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (calm()) return undefined
+    let raf = 0
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        io.disconnect()
+        const t0 = performance.now()
+        const tick = (now) => {
+          const t = Math.min(1, (now - t0) / 1100)
+          el.textContent = Math.round(to * (1 - Math.pow(1 - t, 4)))
+          if (t < 1) raf = requestAnimationFrame(tick)
+        }
+        raf = requestAnimationFrame(tick)
+      },
+      { threshold: 0.6 },
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      cancelAnimationFrame(raf)
+      el.textContent = to
+    }
+  }, [to])
+  return <span ref={ref}>{to}</span>
+}
+
+function Section({ id, title, children }) {
   return (
-    <a
-      href={href}
-      target={href.startsWith('http') ? '_blank' : undefined}
-      rel="noopener noreferrer"
-      aria-label={label}
-      className="grid h-9 w-9 place-items-center rounded-full bg-white/18 text-white backdrop-blur-md transition-colors hover:bg-white/30"
-    >
+    <section id={id} className={`${WRAP} scroll-mt-14 pt-20 sm:pt-28`}>
+      <div className="qv-rule" />
+      <h2 className="pb-9 pt-7 text-[clamp(2.25rem,5vw,3.5rem)] leading-none">{title}</h2>
       {children}
-    </a>
+    </section>
   )
 }
 
-function Figure({ value, label }) {
+function Project({ p }) {
   return (
-    <div>
-      <div className="text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums">
-        {value}
+    <article>
+      <div className="qv-rule" />
+      <div className="grid gap-x-12 gap-y-7 pb-14 pt-8 lg:grid-cols-[1fr_1.7fr] lg:pb-20">
+        <div className="order-2 lg:order-1">
+          <h3 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.02]">{p.title}</h3>
+          <p className="mt-2 text-[15px] text-black/65">{p.subtitle}</p>
+          <dl className="mt-6 grid grid-cols-2 gap-x-6">
+            {p.metrics.slice(0, 2).map((m) => (
+              <div key={m.label} className="flex flex-col-reverse justify-end">
+                <dt className="mt-1.5 text-[14px] leading-snug text-black/65">{m.label}</dt>
+                <dd
+                  className="text-[clamp(1.6rem,2.6vw,2.1rem)] font-extrabold leading-none tracking-[-0.03em]"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  {m.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 text-[17px] leading-[1.55]">{p.summary}</p>
+          <ProjectLinks project={p} showCaseStudy />
+          <details className="qv-more mt-4 text-[15px] leading-[1.6]">
+            <summary className="inline-flex items-center gap-1.5 py-1 text-black/70 hover:text-black">
+              <Plus size={15} /> How I built it
+            </summary>
+            <p className="mt-2">{p.description}</p>
+            <p className="mt-3 text-black/65">{p.tech.join(', ')}</p>
+          </details>
+        </div>
+        {p.image && (
+          <div className={`qv-shot order-1 aspect-[16/9] self-start lg:order-2 ${p.image.chart ? 'is-chart' : ''}`}>
+            {p.clip ? (
+              <Clip src={p.clip} poster={p.image.src} label={p.image.alt} />
+            ) : (
+              <img src={p.image.src} alt={p.image.alt} loading="lazy" width="1600" height="900" />
+            )}
+          </div>
+        )}
       </div>
-      <div className="mt-2 text-[13px] text-black/65">{label}</div>
-    </div>
-  )
-}
-
-function ProjectPanel({ p, wide }) {
-  return (
-    <article
-      className={`flex flex-col overflow-hidden rounded-[28px] bg-white p-7 sm:p-10 ${wide ? 'lg:col-span-2' : ''}`}
-    >
-      {p.image && (
-        <img
-          src={p.image.src}
-          alt={p.image.alt}
-          loading="lazy"
-          width="1600"
-          height="900"
-          className="-mx-7 -mt-7 mb-7 aspect-[16/9] h-auto w-[calc(100%+3.5rem)] max-w-none border-b border-black/5 object-cover object-top sm:-mx-10 sm:-mt-10 sm:mb-9 sm:w-[calc(100%+5rem)]"
-        />
-      )}
-      <div className="flex items-center gap-2.5 text-[14px] font-medium text-black/65">
-        <span className="h-2 w-2 rounded-full" style={{ background: p.accent }} />
-        {p.subtitle}
-        {p.year && <span className="text-black/65">· {p.year}</span>}
-      </div>
-      <h3
-        className={`mt-3 font-semibold leading-[1.05] tracking-[-0.03em] ${
-          wide ? 'text-[clamp(2rem,4.5vw,3.25rem)]' : 'text-[clamp(1.75rem,3vw,2.25rem)]'
-        }`}
-      >
-        {p.title}
-      </h3>
-
-      {p.metrics?.length > 0 && (
-        <dl className={`mt-8 grid grid-cols-2 gap-x-6 gap-y-6 ${wide ? 'sm:grid-cols-4' : ''}`}>
-          {p.metrics.map((m, i) => (
-            <div key={i}>
-              <dt className="sr-only">{m.label}</dt>
-              <dd className="text-[clamp(1.5rem,2.6vw,2rem)] font-semibold leading-none tracking-[-0.025em] tabular-nums">
-                {m.value}
-              </dd>
-              <dd className="mt-2 text-[13px] leading-snug text-black/65">{m.label}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      <p className={`mt-8 flex-1 text-[16px] leading-[1.6] text-black/65 ${wide ? 'max-w-[75ch]' : ''}`}>
-        {p.description}
-      </p>
-
-      <p className="mt-8 text-[13px] text-black/60">{p.tech.join(' · ')}</p>
-      <ProjectLinks project={p} showCaseStudy />
     </article>
   )
 }
 
-function ProjectRow({ p }) {
-  const href = p.demo || p.repo
-  const Tag = href ? 'a' : 'div'
+/* Footage of the real thing, playing only while it is on screen. Not fetched
+   for anyone saving data, and a still for anyone who prefers less motion. */
+function Clip({ src, poster, label }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (calm() || navigator.connection?.saveData) return undefined
+    const io = new IntersectionObserver(
+      ([e]) => (e.isIntersecting ? el.play().catch(() => {}) : el.pause()),
+      { threshold: 0.5 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return <video ref={ref} src={src} poster={poster} aria-label={label} muted loop playsInline preload="none" />
+}
+
+function ProjectRow({ p, i }) {
   return (
-    <Tag
-      {...(href ? { href, target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="group block border-t border-black/10 py-7"
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="text-[19px] font-semibold tracking-[-0.01em]">{p.title}</div>
-          <div className="mt-0.5 text-[14px] text-black/65">{p.subtitle}</div>
-        </div>
-        {href && (
-          <ArrowUpRight
-            size={18}
-            className="mt-1 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            style={{ color: BLUE }}
-          />
-        )}
-      </div>
-      <p className="mt-3 text-[15px] leading-[1.55] text-black/60">{p.summary || p.description}</p>
-    </Tag>
+    <div className="qv-fresh border-b border-black/15 py-7" style={{ '--d': `${i * 60}ms` }}>
+      <h3 className="text-[22px] leading-tight">{p.title}</h3>
+      <p className="mt-1 text-[15px] text-black/65">{p.subtitle}</p>
+      <p className="mt-3 text-[16px] leading-[1.55]">{p.summary || p.description}</p>
+      <ProjectLinks project={p} showCaseStudy />
+    </div>
   )
 }
 
-function SpecRow({ label, items, muted }) {
+function Fact({ title, children }) {
   return (
-    <div className="grid gap-2 py-6 sm:grid-cols-[220px_1fr] sm:gap-10">
-      <dt className="text-[15px] font-semibold">{label}</dt>
-      <dd className={`text-[16px] leading-[1.7] ${muted ? 'text-black/65' : 'text-black/70'}`}>
-        {items.join(', ')}
-      </dd>
+    <div>
+      <div className="text-[17px] font-bold leading-snug">{title}</div>
+      <p className="mt-1 max-w-[60ch] text-[16px] leading-[1.55] text-black/70">{children}</p>
+    </div>
+  )
+}
+
+function SpecRow({ label, items }) {
+  return (
+    <div className="grid gap-x-12 gap-y-1 lg:grid-cols-[1fr_1.7fr]">
+      <dt className="text-[17px] font-bold">{label}</dt>
+      <dd className="text-[16px] leading-[1.65] text-black/75">{items.join(', ')}</dd>
     </div>
   )
 }
