@@ -14,6 +14,7 @@ import {
   timeline,
   toolbelt,
 } from '../../data/portfolio'
+import { FEATURED, rolePages } from '../../data/pages'
 import { ProjectLinks } from './CaseStudy'
 import ResumeMenu from './ResumeMenu'
 import { QV_CSS } from './quickViewStyles'
@@ -56,12 +57,11 @@ const NAV = [
   { id: 'about', label: 'About' },
 ]
 
-const FEATURED = ['collections-intelligence', 'dark-store-blitz', 'code-and-convey', 'railcross', 'fmcg-network-optimizer']
-
 export default function FlatSite({ reason, role }) {
   const scroller = useRef(null)
   const [copied, setCopied] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [showAll, setShowAll] = useState(false)
 
   // The page scrolls inside its own container, so the browser's own jump to
   // #resumes happens before React has rendered the target. Do it ourselves.
@@ -144,7 +144,7 @@ export default function FlatSite({ reason, role }) {
         <div className="mx-auto max-w-[1080px] px-5 pb-10 pt-14 text-center sm:px-8 sm:pt-20">
           <p className="qv-rise text-[17px] font-semibold sm:text-[21px]" style={{ '--d': '0ms' }}>
             {experience.title} at {experience.org}
-            <span className="block text-black/40 sm:inline">
+            <span className="block text-black/65 sm:inline">
               <span className="hidden sm:inline"> · </span>NIT Jamshedpur ’28
             </span>
           </p>
@@ -155,7 +155,7 @@ export default function FlatSite({ reason, role }) {
             {profile.name}.
           </h1>
           <p
-            className="qv-rise mx-auto mt-6 max-w-[34ch] text-[clamp(1.2rem,2.6vw,1.65rem)] font-medium leading-[1.3] tracking-[-0.015em] text-black/55"
+            className="qv-rise mx-auto mt-6 max-w-[34ch] text-[clamp(1.2rem,2.6vw,1.65rem)] font-medium leading-[1.3] tracking-[-0.015em] text-black/65"
             style={{ '--d': '160ms' }}
           >
             {role?.line ??
@@ -176,6 +176,22 @@ export default function FlatSite({ reason, role }) {
               {copied ? <Check size={16} /> : <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" />}
             </button>
           </div>
+          <p className="qv-rise mt-8 flex flex-wrap items-center justify-center gap-x-4 text-[15px] text-black/65" style={{ '--d': '300ms' }}>
+            <span className="w-full sm:w-auto">See my work for</span>
+            {Object.entries(rolePages).map(([path, r]) => (
+              <span key={path}>
+                {r === role ? (
+                  <span aria-current="page" className="font-medium" style={{ color: INK }}>
+                    {r.label}
+                  </span>
+                ) : (
+                  <a href={path} className="inline-block py-1.5 font-medium" style={{ color: BLUE }}>
+                    {r.label}
+                  </a>
+                )}
+              </span>
+            ))}
+          </p>
         </div>
 
         <div className="mx-auto max-w-[1240px] px-3 sm:px-6">
@@ -228,7 +244,7 @@ export default function FlatSite({ reason, role }) {
               <dd className="text-[clamp(2.25rem,4.5vw,3.25rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums">
                 {v}
               </dd>
-              <dd className="mt-3 text-[15px] leading-snug text-black/55">{l}</dd>
+              <dd className="mt-3 text-[15px] leading-snug text-black/65">{l}</dd>
             </div>
           ))}
         </dl>
@@ -241,18 +257,27 @@ export default function FlatSite({ reason, role }) {
 
           <div className="mt-14 grid gap-5 lg:grid-cols-2">
             {featured.map((p, i) => (
-              <ProjectPanel key={p.id} p={p} wide={i === 0} />
+              <ProjectPanel key={p.id} p={p} wide={i === 0 || i === featured.length - 1} />
             ))}
           </div>
 
-          <h3 className="mt-24 text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.02em]">
-            More projects.
-          </h3>
-          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
-            {more.map((p) => (
-              <ProjectRow key={p.id} p={p} />
-            ))}
-          </div>
+          {showAll ? (
+            <div className="mt-16 grid gap-x-10 sm:grid-cols-2">
+              {more.map((p) => (
+                <ProjectRow key={p.id} p={p} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-12 text-center">
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className="rounded-full border border-black/20 bg-white px-6 py-3 text-[15px] font-medium transition-colors hover:border-black/50"
+              >
+                Show all {projects.length} projects
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -263,7 +288,7 @@ export default function FlatSite({ reason, role }) {
             <h2 className="text-[clamp(2.5rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
               Experience.
             </h2>
-            <span className="text-[15px] text-white/55">{experience.period}</span>
+            <span className="text-[15px] text-white/70">{experience.period}</span>
           </div>
 
           <div className="mt-14 grid gap-12 lg:grid-cols-[1fr_1.35fr]">
@@ -271,9 +296,9 @@ export default function FlatSite({ reason, role }) {
               <p className="text-[clamp(1.6rem,3vw,2.2rem)] font-semibold leading-[1.15] tracking-[-0.02em]">
                 {experience.title}
                 <br />
-                <span className="text-white/50">{experience.org}</span>
+                <span className="text-white/70">{experience.org}</span>
               </p>
-              <p className="mt-5 text-[15px] leading-relaxed text-white/60">
+              <p className="mt-5 text-[15px] leading-relaxed text-white/70">
                 {experience.context} · {experience.location}
               </p>
             </div>
@@ -293,15 +318,15 @@ export default function FlatSite({ reason, role }) {
             {competitionsAndLeadership.competitions.map((c) => (
               <div key={c.title} className="border-t border-white/12 py-6">
                 <div className="text-[17px] font-semibold">{c.title}</div>
-                <p className="mt-1.5 text-[15px] leading-[1.55] text-white/60">{c.detail}</p>
+                <p className="mt-1.5 text-[15px] leading-[1.55] text-white/70">{c.detail}</p>
               </div>
             ))}
             {competitionsAndLeadership.leadership.map((l) => (
               <div key={l.role + l.org} className="border-t border-white/12 py-6">
                 <div className="text-[17px] font-semibold">
-                  {l.role} <span className="font-normal text-white/50">· {l.org}</span>
+                  {l.role} <span className="font-normal text-white/70">· {l.org}</span>
                 </div>
-                <p className="mt-1.5 text-[15px] leading-[1.55] text-white/60">{l.detail}</p>
+                <p className="mt-1.5 text-[15px] leading-[1.55] text-white/70">{l.detail}</p>
               </div>
             ))}
           </div>
@@ -353,7 +378,7 @@ export default function FlatSite({ reason, role }) {
             </div>
             <p className="mt-6 max-w-[70ch] text-[15px] leading-[1.6] text-black/60">{education.note}</p>
             {education.school && (
-              <p className="mt-2 text-[15px] leading-[1.6] text-black/45">{education.school}</p>
+              <p className="mt-2 text-[15px] leading-[1.6] text-black/65">{education.school}</p>
             )}
           </div>
 
@@ -393,10 +418,10 @@ export default function FlatSite({ reason, role }) {
           <ol className="mt-14 divide-y divide-black/10 border-y border-black/10">
             {timeline.map((t) => (
               <li key={t.year + t.title} className="grid gap-2 py-8 sm:grid-cols-[220px_1fr] sm:gap-10">
-                <div className="text-[15px] font-medium tabular-nums text-black/45">{t.year}</div>
+                <div className="text-[15px] font-medium tabular-nums text-black/65">{t.year}</div>
                 <div>
                   <div className="text-[19px] font-semibold tracking-[-0.01em]">{t.title}</div>
-                  <div className="mt-0.5 text-[15px] text-black/50">{t.org}</div>
+                  <div className="mt-0.5 text-[15px] text-black/65">{t.org}</div>
                   <p className="mt-3 max-w-[68ch] text-[16px] leading-[1.6] text-black/65">{t.body}</p>
                 </div>
               </li>
@@ -425,7 +450,7 @@ export default function FlatSite({ reason, role }) {
                 <div className="text-[clamp(1.6rem,2.6vw,2rem)] font-semibold leading-tight tracking-[-0.025em]">
                   {r.label}
                 </div>
-                <p className="mt-3 flex-1 text-[15px] leading-[1.55] text-black/55">{r.description}</p>
+                <p className="mt-3 flex-1 text-[15px] leading-[1.55] text-black/65">{r.description}</p>
                 <span
                   className="mt-8 inline-flex items-center gap-1.5 text-[15px] font-medium"
                   style={{ color: BLUE }}
@@ -446,7 +471,7 @@ export default function FlatSite({ reason, role }) {
           <h2 className="text-[clamp(2.75rem,8vw,5rem)] font-semibold leading-[1] tracking-[-0.04em]">
             Let’s talk.
           </h2>
-          <p className="mx-auto mt-5 max-w-[40ch] text-[clamp(1.1rem,2vw,1.35rem)] leading-[1.4] text-black/55">
+          <p className="mx-auto mt-5 max-w-[40ch] text-[clamp(1.1rem,2vw,1.35rem)] leading-[1.4] text-black/65">
             {profile.availability}.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -488,14 +513,14 @@ export default function FlatSite({ reason, role }) {
 
           {/* Honest about what they are not seeing, and why. */}
           {reason !== 'no-webgl' && reason !== 'quick' && (
-            <p className="mx-auto mt-10 max-w-[52ch] text-[14px] leading-relaxed text-black/50">
+            <p className="mx-auto mt-10 max-w-[52ch] text-[14px] leading-relaxed text-black/65">
               There is a 3D version of this portfolio: a workspace you can look around, with a
               desktop you can actually use. Open this page on a laptop to see it.
             </p>
           )}
         </div>
         <div className="border-t border-black/10">
-          <div className="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 px-5 py-6 text-[12px] text-black/45 sm:px-8">
+          <div className="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 px-5 py-6 text-[12px] text-black/65 sm:px-8">
             <span>© {new Date().getFullYear()} {profile.name}</span>
             <span>{profile.location}</span>
           </div>
@@ -514,7 +539,7 @@ function SectionHead({ title, lede, center }) {
         {title}
       </h2>
       {lede && (
-        <p className="mt-5 text-[clamp(1.1rem,2vw,1.35rem)] leading-[1.4] text-black/55">{lede}</p>
+        <p className="mt-5 text-[clamp(1.1rem,2vw,1.35rem)] leading-[1.4] text-black/65">{lede}</p>
       )}
     </div>
   )
@@ -540,7 +565,7 @@ function Figure({ value, label }) {
       <div className="text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums">
         {value}
       </div>
-      <div className="mt-2 text-[13px] text-black/50">{label}</div>
+      <div className="mt-2 text-[13px] text-black/65">{label}</div>
     </div>
   )
 }
@@ -560,10 +585,10 @@ function ProjectPanel({ p, wide }) {
           className="-mx-7 -mt-7 mb-7 aspect-[16/9] h-auto w-[calc(100%+3.5rem)] max-w-none border-b border-black/5 object-cover object-top sm:-mx-10 sm:-mt-10 sm:mb-9 sm:w-[calc(100%+5rem)]"
         />
       )}
-      <div className="flex items-center gap-2.5 text-[14px] font-medium text-black/50">
+      <div className="flex items-center gap-2.5 text-[14px] font-medium text-black/65">
         <span className="h-2 w-2 rounded-full" style={{ background: p.accent }} />
         {p.subtitle}
-        {p.year && <span className="text-black/35">· {p.year}</span>}
+        {p.year && <span className="text-black/65">· {p.year}</span>}
       </div>
       <h3
         className={`mt-3 font-semibold leading-[1.05] tracking-[-0.03em] ${
@@ -581,7 +606,7 @@ function ProjectPanel({ p, wide }) {
               <dd className="text-[clamp(1.5rem,2.6vw,2rem)] font-semibold leading-none tracking-[-0.025em] tabular-nums">
                 {m.value}
               </dd>
-              <dd className="mt-2 text-[13px] leading-snug text-black/50">{m.label}</dd>
+              <dd className="mt-2 text-[13px] leading-snug text-black/65">{m.label}</dd>
             </div>
           ))}
         </dl>
@@ -608,7 +633,7 @@ function ProjectRow({ p }) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="text-[19px] font-semibold tracking-[-0.01em]">{p.title}</div>
-          <div className="mt-0.5 text-[14px] text-black/50">{p.subtitle}</div>
+          <div className="mt-0.5 text-[14px] text-black/65">{p.subtitle}</div>
         </div>
         {href && (
           <ArrowUpRight
@@ -627,7 +652,7 @@ function SpecRow({ label, items, muted }) {
   return (
     <div className="grid gap-2 py-6 sm:grid-cols-[220px_1fr] sm:gap-10">
       <dt className="text-[15px] font-semibold">{label}</dt>
-      <dd className={`text-[16px] leading-[1.7] ${muted ? 'text-black/45' : 'text-black/70'}`}>
+      <dd className={`text-[16px] leading-[1.7] ${muted ? 'text-black/65' : 'text-black/70'}`}>
         {items.join(', ')}
       </dd>
     </div>

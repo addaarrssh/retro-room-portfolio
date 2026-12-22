@@ -46,3 +46,12 @@ test('every résumé and case-study link resolves', async ({ page, request }) =>
   for (const href of new Set(local)) expect((await request.get(href)).status(), href).toBe(200)
   for (const p of projects.filter((x) => x.caseStudy)) expect(caseStudies[p.caseStudy]?.projectId).toBe(p.id)
 })
+
+test('six projects first, the rest behind a button, and links to every role page', async ({ page }) => {
+  await page.goto('/?view=quick')
+  await expect(page.locator('#work article h3').first()).toHaveText('Dark Store Blitz')
+  await expect(page.locator('#work article')).toHaveCount(6)
+  for (const path of Object.keys(rolePages)) await expect(page.locator(`header a[href="${path}"]`)).toBeVisible()
+  await page.getByRole('button', { name: /^Show all/ }).click()
+  await expect(page.locator('#work').getByText('PRAHARI', { exact: true })).toBeVisible()
+})

@@ -6,27 +6,40 @@
 
 export const SITE = 'https://addaarrssh.me'
 
+/* The six projects shown first on the main page; the rest sit behind a button. */
+export const FEATURED = [
+  'dark-store-blitz',
+  'collections-intelligence',
+  'code-and-convey',
+  'fmcg-network-optimizer',
+  'railcross',
+  'fmcg-milkrun-route-optimizer',
+]
+
 export const rolePages = {
   '/data-science': {
     resumeId: 'datascience',
+    label: 'Data Science',
     title: 'Adarsh Sahu — Data Science',
     description: 'Risk models, uncertainty-aware prediction and an ML competition platform, by Adarsh Sahu, NIT Jamshedpur.',
     line: 'I build machine-learning projects end to end, and test them on data they have never seen.',
-    featured: ['collections-intelligence', 'railcross', 'code-and-convey', 'search-ranking', 'dark-store-blitz'],
+    featured: ['collections-intelligence', 'railcross', 'code-and-convey', 'search-ranking', 'dark-store-blitz', 'olist-sql'],
   },
   '/supply-chain': {
     resumeId: 'supplychain',
+    label: 'Supply Chain',
     title: 'Adarsh Sahu — Supply Chain',
     description: 'Network design, vehicle routing and a live warehouse contest, by Adarsh Sahu, NIT Jamshedpur.',
     line: 'I model distribution networks and delivery routes, and ran a live warehouse contest.',
-    featured: ['fmcg-network-optimizer', 'fmcg-milkrun-route-optimizer', 'dark-store-blitz', 'energyshield-ai', 'olist-sql'],
+    featured: ['fmcg-network-optimizer', 'fmcg-milkrun-route-optimizer', 'dark-store-blitz', 'energyshield-ai', 'olist-sql', 'collections-intelligence'],
   },
   '/production': {
     resumeId: 'production',
+    label: 'Production',
     title: 'Adarsh Sahu — Production & Operations',
     description: 'Layout, material handling and plant-to-market optimisation, by Adarsh Sahu, NIT Jamshedpur.',
     line: 'I study production engineering, and build models for layout, dispatch and distribution.',
-    featured: ['dark-store-blitz', 'fmcg-network-optimizer', 'fmcg-milkrun-route-optimizer', 'energyshield-ai', 'collections-intelligence'],
+    featured: ['dark-store-blitz', 'fmcg-network-optimizer', 'fmcg-milkrun-route-optimizer', 'energyshield-ai', 'collections-intelligence', 'code-and-convey'],
   },
 }
 

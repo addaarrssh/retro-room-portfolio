@@ -267,35 +267,6 @@ export const aboutParagraphs = [
    -------------------------------------------------------------------------- */
 export const projects = [
   {
-    id: 'collections-intelligence',
-    title: 'Collections Intelligence',
-    subtitle: 'Credit Recovery Optimizer',
-    year: 2026,
-    accent: '#10b981',
-    glyph: '💎',
-    summary:
-      'Two models decide which overdue customers to call first. Calling the top 30% reaches 55% of the recoverable money, against 30% for random calling.',
-    description:
-      'A bank can call only some of its overdue customers. I split the problem in two, who will pay and who can pay, and trained a separate model for each on a 20,000-account capstone dataset. Eight columns that already gave away the answer were removed first. On 5,000 accounts the models had never seen, calling the top 30% reaches 55% of the recoverable money, against 51% for calling the largest balances first and 30% for random calling.',
-    metrics: [
-      { value: '0.74', label: 'ROC-AUC, will pay' },
-      { value: '0.71', label: 'ROC-AUC, can pay' },
-      { value: '8', label: 'Leaky columns removed' },
-      { value: '55%', label: 'Of recoverable money in the top 30% of calls' },
-    ],
-    image: { src: '/projects/collections.webp', alt: 'Chart: calling 30% of accounts reaches 55% of recoverable money with the model, ahead of calling the largest balances first or calling at random' },
-    caseStudy: '/work/collections-intelligence',
-    tech: ['Python', 'scikit-learn', 'XGBoost', 'pandas'],
-    repo: 'https://github.com/addaarrssh/collections-intelligence',
-    demo: null,
-    resumeBullets: [
-      'Split debt recovery for 20,000 delinquent accounts (capstone dataset) into two models: willingness to pay (behavioural signals) and ability to pay (financial signals).',
-      'Audited 102 columns and removed 8 that leaked the outcome; held-out ROC-AUC 0.74 (will pay) and 0.71 (can pay), KS 36% and 32%.',
-      'Compared logistic regression with XGBoost by cross-validation; the two were nearly tied, so the extra complexity bought almost nothing.',
-      'On 5,000 held-out accounts, calling the top 30% reached 55% of recoverable money, versus 51% for largest-balance-first and 30% for random calling.',
-    ],
-  },
-  {
     id: 'dark-store-blitz',
     title: 'Dark Store Blitz',
     subtitle: 'Live Warehouse-Operations Contest',
@@ -322,6 +293,35 @@ export const projects = [
       'Designed the contest and built the platform, then hosted it live, offline: 44 teams joined on their phones and submitted 492 picking routes.',
       'Teams stock 24 products on a 10×10 warehouse grid under cold-chain, chemical and weight rules, then plan picking routes for timed orders; a shortest-path solver scores every route against the best possible one.',
       'Added disruption rounds (blocked aisles, one-way aisles, double orders) and an organiser console; load-tested with 300 bot teams.',
+    ],
+  },
+  {
+    id: 'collections-intelligence',
+    title: 'Collections Intelligence',
+    subtitle: 'Credit Recovery Optimizer',
+    year: 2026,
+    accent: '#10b981',
+    glyph: '💎',
+    summary:
+      'Two models decide which overdue customers to call first. Calling the top 30% reaches 55% of the recoverable money, against 30% for random calling.',
+    description:
+      'A bank can call only some of its overdue customers. I split the problem in two, who will pay and who can pay, and trained a separate model for each on a 20,000-account capstone dataset. Eight columns that already gave away the answer were removed first. On 5,000 accounts the models had never seen, calling the top 30% reaches 55% of the recoverable money, against 51% for calling the largest balances first and 30% for random calling.',
+    metrics: [
+      { value: '0.74', label: 'ROC-AUC, will pay' },
+      { value: '0.71', label: 'ROC-AUC, can pay' },
+      { value: '8', label: 'Leaky columns removed' },
+      { value: '55%', label: 'Of recoverable money in the top 30% of calls' },
+    ],
+    image: { src: '/projects/collections.webp', alt: 'Chart: calling 30% of accounts reaches 55% of recoverable money with the model, ahead of calling the largest balances first or calling at random' },
+    caseStudy: '/work/collections-intelligence',
+    tech: ['Python', 'scikit-learn', 'XGBoost', 'pandas'],
+    repo: 'https://github.com/addaarrssh/collections-intelligence',
+    demo: null,
+    resumeBullets: [
+      'Split debt recovery for 20,000 delinquent accounts (capstone dataset) into two models: willingness to pay (behavioural signals) and ability to pay (financial signals).',
+      'Audited 102 columns and removed 8 that leaked the outcome; held-out ROC-AUC 0.74 (will pay) and 0.71 (can pay), KS 36% and 32%.',
+      'Compared logistic regression with XGBoost by cross-validation; the two were nearly tied, so the extra complexity bought almost nothing.',
+      'On 5,000 held-out accounts, calling the top 30% reached 55% of recoverable money, versus 51% for largest-balance-first and 30% for random calling.',
     ],
   },
   {

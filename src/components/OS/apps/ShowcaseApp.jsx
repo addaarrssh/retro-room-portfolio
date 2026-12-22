@@ -11,6 +11,7 @@ import {
   competitionsAndLeadership,
   resumes,
 } from '../../../data/portfolio'
+import { FEATURED, rolePages } from '../../../data/pages'
 
 /* ==========================================================================
    ShowcaseApp — the personal homepage inside the browser window.
@@ -273,6 +274,16 @@ function Home({ onGo, mobile = false }) {
         <p className="mt-4 border-y border-black/25 py-2 text-[13px]">
           <span className="showcase-display text-[12.5px]">NOW: </span>
           {profile.availability}.
+          <br />
+          <span className="showcase-display text-[12.5px]">SEE MY WORK FOR: </span>
+          {Object.entries(rolePages).map(([path, r], i) => (
+            <span key={path}>
+              {i > 0 && ' · '}
+              <a href={path} className="sc-link">
+                {r.label}
+              </a>
+            </span>
+          ))}
         </p>
       )}
 
@@ -319,7 +330,7 @@ function Home({ onGo, mobile = false }) {
           onClick={() => onGo('projects')}
           className="sc-link text-[13px]"
         >
-          See all {projects.length} projects, with how each was evaluated &raquo;
+          See all {projects.length} projects &raquo;
         </button>
       </p>
 
@@ -484,6 +495,9 @@ function Experience() {
 }
 
 function Projects() {
+  const [showAll, setShowAll] = useState(false)
+  const shown = showAll ? projects : FEATURED.map((id) => projects.find((p) => p.id === id))
+
   return (
     <>
       <h1 className="showcase-display text-[40px] leading-none">Projects</h1>
@@ -495,7 +509,7 @@ function Projects() {
 
       <ResumeStrip />
 
-      {projects.map((p, i) => (
+      {shown.map((p, i) => (
         <div key={p.id} className={i > 0 ? 'mt-7' : ''}>
           <div className="flex items-baseline justify-between gap-4">
             <h3 className="showcase-display text-[24px] leading-none">{p.title}</h3>
@@ -533,6 +547,19 @@ function Projects() {
           </ul>
         </div>
       ))}
+
+      {!showAll && (
+        <p className="mt-7">
+          <button
+            type="button"
+            data-click-sound
+            onClick={() => setShowAll(true)}
+            className="sc-link text-[14px]"
+          >
+            Show all {projects.length} projects &raquo;
+          </button>
+        </p>
+      )}
     </>
   )
 }
