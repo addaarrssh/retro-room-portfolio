@@ -32,7 +32,7 @@ const REDUCED_MOTION =
   typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
 let scenePromise = null
 const loadScene = () => (scenePromise ??= import('./components/3D/SceneCanvas'))
-if (typeof window !== 'undefined' && !QUICK_VIEW && !REDUCED_MOTION) loadScene()
+if (typeof window !== 'undefined' && !QUICK_VIEW && !ROLE && !CASE_STUDY && !REDUCED_MOTION) loadScene()
 const SceneCanvas = lazy(loadScene)
 
 /* If the room is not up after this long, the plain site opens instead. */
@@ -241,11 +241,13 @@ export default function App() {
      object refers to. This is what turns the 3D from a lobby into an index. */
   const openFromRoom = useCallback(
     (appId, focusId) => {
+      // Refused by zoomToMonitor too; queueing it here opened it much later.
+      if (viewState !== 'ROOM' || !loaderGone) return
       setPendingApp({ appId, focusId })
       setHoveredProp(null)
       zoomToMonitor()
     },
-    [zoomToMonitor],
+    [zoomToMonitor, viewState, loaderGone],
   )
 
   const zoomToRoom = useCallback(() => {
@@ -264,10 +266,10 @@ export default function App() {
   const [photoMode, setPhotoMode] = useState(false)
   const snapRef = useRef(null)
 
-  const handleTakeSnap = useCallback(() => {
-    // Renders one frame and reads it back in the same task, so the canvas
-    // no longer needs preserveDrawingBuffer.
-    const canvas = snapRef.current?.() || document.querySelector('canvas')
+  const handleTakeSnap = useCallback(async () => {
+    // Renders one frame and reads it back before the browser clears it, so the
+    // canvas no longer needs preserveDrawingBuffer.
+    const canvas = (await snapRef.current?.()) || document.querySelector('canvas')
     if (!canvas) return
 
     const offscreen = document.createElement('canvas')
@@ -283,7 +285,7 @@ export default function App() {
     ctx.shadowColor = 'rgba(0, 0, 0, 0.75)'
     ctx.shadowBlur = 6
 
-    const text = 'adarshsahu.dev · 3D Portfolio'
+    const text = 'addaarrssh.me · 3D Portfolio'
     const textWidth = ctx.measureText(text).width
     const x = canvas.width - textWidth - 24
     const y = canvas.height - 24
@@ -312,7 +314,9 @@ export default function App() {
           return
         }
       }
-      if (!isInput && (e.key === 'p' || e.key === 'P')) {
+      // Cmd/Ctrl+P is Print and Cmd/Ctrl+T is a new tab, not ours to take.
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (!isInput && (e.key === 'p' || e.key === 'P') && viewState === 'ROOM' && loaderGone) {
         setPhotoMode((p) => !p)
         return
       }
@@ -330,7 +334,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [viewState, zoomToRoom, zoomToMonitor, cycleTheme, photoMode, entered])
+  }, [viewState, zoomToRoom, zoomToMonitor, cycleTheme, photoMode, entered, loaderGone])
 
   /* Entry gesture — enters the room and sets entered state */
   const enterRoom = useCallback(() => {

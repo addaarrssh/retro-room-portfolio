@@ -67,6 +67,8 @@ export default function Overlay({
      and comes back as you stand, so it is in place by the time you land. */
   const showRoomHud = isRoom || viewState === 'ZOOMING_OUT'
   const isLight = appearance === 'LIGHT'
+  // The button cycles through three lights, so it names the one that is next.
+  const nextLook = isLight ? 'Dark appearance' : appearance === 'DARK' ? 'Overhead light' : 'Light appearance'
 
   return (
     <div
@@ -84,7 +86,7 @@ export default function Overlay({
           panel bolted to the view, and leaves the rest of the frame to the
           room. Solid fill, no radius, no blur — the type does the work. */}
       <div
-        className={`flex flex-col items-start gap-1 ${ready ? '' : 'invisible'}`}
+        className={`room-hud flex flex-col items-start gap-1 ${ready ? '' : 'invisible'}`}
       >
         {showRoomHud && (
           <>
@@ -114,7 +116,7 @@ export default function Overlay({
             <div className="pointer-events-auto flex items-center gap-1">
               <Slab tabular>{clock}</Slab>
               <SlabButton
-                label={isLight ? 'Dark appearance' : 'Light appearance'}
+                label={nextLook}
                 onClick={onToggleAppearance}
               >
                 {isLight ? <Moon size={12} /> : <Sun size={12} />}

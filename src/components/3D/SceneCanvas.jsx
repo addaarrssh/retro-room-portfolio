@@ -1,11 +1,20 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor, Preload } from '@react-three/drei'
-import { ACESFilmicToneMapping, PCFShadowMap } from 'three'
+import {
+  ACESFilmicToneMapping,
+  Mesh,
+  MeshBasicMaterial,
+  PCFShadowMap,
+  PlaneGeometry,
+  SRGBColorSpace,
+  TextureLoader,
+} from 'three'
 import CameraRig, { VIEWS } from './CameraRig'
 import RoomScene from './RoomScene'
 import CRTMonitor from './CRTMonitor'
 import WorldCursor from './WorldCursor'
+import { SCREEN } from './layout'
 import { INTRO_MS } from './timing'
 import { COMPACT, TOUCH } from '../../hooks/useDevice'
 
@@ -144,17 +153,39 @@ const StudioEnvironment = memo(function StudioEnvironment({ isLight, envI }) {
   )
 })
 
+/* A saved photo reads back the canvas, and the desktop is a web layer above
+   it, so the monitor used to come out black. For the one frame that is saved,
+   a picture of the desktop is put on the glass. */
 function SnapshotBridge({ snapRef }) {
+  const scene = useThree((s) => s.scene)
   const advance = useThree((s) => s.advance)
   const gl = useThree((s) => s.gl)
   useEffect(() => {
     if (!snapRef) return undefined
-    snapRef.current = () => {
+    snapRef.current = async () => {
+      // No picture (offline, say) still saves the room.
+      const map = COMPACT ? null : await new TextureLoader().loadAsync('/monitor-desktop.jpg').catch(() => null)
+      if (!map) {
+        advance(performance.now())
+        return gl.domElement
+      }
+      map.colorSpace = SRGBColorSpace
+      map.anisotropy = 8
+      const glass = new Mesh(
+        new PlaneGeometry(SCREEN.w, SCREEN.h),
+        new MeshBasicMaterial({ map, toneMapped: false }),
+      )
+      glass.position.set(0, SCREEN.y, SCREEN.z + 0.0015)
+      scene.add(glass)
       advance(performance.now())
+      scene.remove(glass)
+      glass.geometry.dispose()
+      glass.material.dispose()
+      map.dispose()
       return gl.domElement
     }
     return () => { snapRef.current = null }
-  }, [snapRef, advance, gl])
+  }, [snapRef, advance, gl, scene])
   return null
 }
 
@@ -213,8 +244,24 @@ export default function SceneCanvas({
       setStill(false)
       return undefined
     }
-    const id = window.setTimeout(() => setStill(true), 1200)
-    return () => window.clearTimeout(id)
+    let id = 0
+    const settle = () => {
+      window.clearTimeout(id)
+      id = window.setTimeout(() => setStill(true), 1200)
+    }
+    settle()
+    /* A resize moves the camera and the DOM desktop. With rendering paused
+       only one stale frame was drawn, which threw the desktop off the glass
+       and left the monitor black. Wake up, then settle again. */
+    const wake = () => {
+      setStill(false)
+      settle()
+    }
+    window.addEventListener('resize', wake)
+    return () => {
+      window.clearTimeout(id)
+      window.removeEventListener('resize', wake)
+    }
   }, [zoomed])
   const decline = () => {
     setTier((t) => Math.max(0, t - 1))

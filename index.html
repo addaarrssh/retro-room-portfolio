@@ -131,6 +131,10 @@
         .boot-hud { top: 24px; left: 24px; right: 24px; }
         .boot-foot { bottom: 24px; }
       }
+      /* A phone on its side: keep the slabs in the left, off the monitor. */
+      @media (orientation: landscape) and (max-height: 480px) {
+        .boot-hud, .room-hud { max-width: 36%; }
+      }
       .boot-slab {
         display: inline-block;
         max-width: 100%;
@@ -552,7 +556,7 @@
       if (new URLSearchParams(location.search).get('view') === 'quick' || location.pathname !== '/') document.documentElement.classList.add('no-boot')
     </script>
 
-    <script defer src="https://cloud.umami.is/script.js" data-website-id="5af8b223-367d-4aa9-a844-ae39743ccbb4"></script>
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="5af8b223-367d-4aa9-a844-ae39743ccbb4" data-domains="addaarrssh.me"></script>
   </head>
   <body>
     <div id="boot" class="boot">

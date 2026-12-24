@@ -48,6 +48,19 @@ export default function MobileOS({ pendingApp, onPendingHandled, onClose }) {
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
+  /* The phone's Back button returns to the room instead of leaving the site.
+     Opening the screen adds one history entry; Back, or the Room button,
+     removes it. The entry survives a reload, hence the check. */
+  const latestClose = useRef(close)
+  latestClose.current = close
+  useEffect(() => {
+    if (!window.history.state?.screen) window.history.pushState({ screen: true }, '')
+    const onPop = () => latestClose.current()
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const leave = () => (window.history.state?.screen ? window.history.back() : close())
+
   return (
     <div
       /* Marks this subtree as "inside the machine": App's scroll guard leaves
@@ -71,7 +84,7 @@ export default function MobileOS({ pendingApp, onPendingHandled, onClose }) {
       >
         <button
           type="button"
-          onClick={close}
+          onClick={leave}
           aria-label="Back to the room"
           className="w95-btn flex h-[34px] shrink-0 items-center gap-1.5 px-3 text-[14px] font-bold"
         >

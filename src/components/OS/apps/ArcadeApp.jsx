@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Gamepad2, RotateCcw } from 'lucide-react'
 
 export default function ArcadeApp() {
@@ -11,6 +11,10 @@ export default function ArcadeApp() {
   const [snake, setSnake] = useState([{ x: 7, y: 7 }])
   const [food, setFood] = useState({ x: 3, y: 3 })
   const [dir, setDir] = useState({ x: 1, y: 0 })
+  /* The direction of the last step actually taken. Turns are checked against
+     this, not `dir`: two quick keys inside one tick used to pass one at a time
+     and reverse the snake into itself. */
+  const moved = useRef({ x: 1, y: 0 })
 
   /* Food must not land on the snake. Spawning blind meant it regularly
      appeared under the body, where it looked like it had vanished — and if it
@@ -41,6 +45,7 @@ export default function ArcadeApp() {
     setSnake(start)
     setFood(generateFood(start))
     setDir({ x: 1, y: 0 })
+    moved.current = { x: 1, y: 0 }
     setScore(0)
     setGameOver(false)
     setGameStarted(true)
@@ -51,15 +56,15 @@ export default function ArcadeApp() {
 
     const handleKeyDown = (e) => {
       if (e.key.startsWith('Arrow')) e.preventDefault()
-      if (['ArrowUp', 'w', 'W'].includes(e.key) && dir.y === 0) setDir({ x: 0, y: -1 })
-      if (['ArrowDown', 's', 'S'].includes(e.key) && dir.y === 0) setDir({ x: 0, y: 1 })
-      if (['ArrowLeft', 'a', 'A'].includes(e.key) && dir.x === 0) setDir({ x: -1, y: 0 })
-      if (['ArrowRight', 'd', 'D'].includes(e.key) && dir.x === 0) setDir({ x: 1, y: 0 })
+      if (['ArrowUp', 'w', 'W'].includes(e.key) && moved.current.y === 0) setDir({ x: 0, y: -1 })
+      if (['ArrowDown', 's', 'S'].includes(e.key) && moved.current.y === 0) setDir({ x: 0, y: 1 })
+      if (['ArrowLeft', 'a', 'A'].includes(e.key) && moved.current.x === 0) setDir({ x: -1, y: 0 })
+      if (['ArrowRight', 'd', 'D'].includes(e.key) && moved.current.x === 0) setDir({ x: 1, y: 0 })
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [dir, gameStarted, gameOver])
+  }, [gameStarted, gameOver])
 
   useEffect(() => {
     if (!gameStarted || gameOver) return
@@ -69,6 +74,7 @@ export default function ArcadeApp() {
          a pure function of its input — React is free to call it more than
          once, and the previous version raised the score and respawned the food
          from inside setSnake, so a single pellet could be counted twice. */
+      moved.current = dir
       const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y }
 
       const hitWall = head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE

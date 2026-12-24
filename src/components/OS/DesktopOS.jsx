@@ -66,7 +66,7 @@ const APPS = [
   {
     id: 'resume',
     label: 'Resume',
-    title: 'Adarsh_Sahu_Resume_DataScience.pdf',
+    title: 'Resume',
     width: 720,
     height: 560,
     component: ResumeApp,

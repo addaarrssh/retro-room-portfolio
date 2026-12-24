@@ -69,7 +69,7 @@ const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function FlatSite({ reason, role }) {
   const scroller = useRef(null)
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState('') // '' | 'yes' | 'failed'
   const [showAll, setShowAll] = useState(false)
   const active = useActiveSection(scroller)
 
@@ -86,11 +86,15 @@ export default function FlatSite({ reason, role }) {
     history.replaceState(null, '', `#${id}`)
   }
 
-  const copyEmail = () => {
-    // Rejects when the permission is denied; nothing here depends on it.
-    navigator.clipboard?.writeText(profile.email)?.catch(() => {})
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  const copyEmail = async () => {
+    // Only claim a copy that happened. If it is refused, show the address.
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied('yes')
+      setTimeout(() => setCopied(''), 2000)
+    } catch {
+      setCopied('failed')
+    }
   }
 
   const ids = role?.featured ?? FEATURED
@@ -143,8 +147,10 @@ export default function FlatSite({ reason, role }) {
           <div className="flex flex-wrap items-center gap-3">
             <ResumeMenu resumeId={role?.resumeId} />
             <button type="button" onClick={copyEmail} className="qv-btn is-plain px-5 py-3 text-[15px]">
-              {copied ? <Check size={16} /> : <Mail size={16} />}
-              <span aria-live="polite">{copied ? 'Email copied' : 'Copy email'}</span>
+              {copied === 'yes' ? <Check size={16} /> : <Mail size={16} />}
+              <span aria-live="polite" className="select-text">
+                {copied === 'yes' ? 'Email copied' : copied === 'failed' ? profile.email : 'Copy email'}
+              </span>
             </button>
           </div>
         </div>
@@ -355,7 +361,10 @@ export default function FlatSite({ reason, role }) {
           {reason !== 'no-webgl' && reason !== 'quick' && (
             <p className="mt-10 max-w-[52ch] text-[15px] leading-relaxed text-white/70">
               There is a 3D version of this portfolio: a workspace you can look around, with a desktop you can
-              actually use. Open this page on a laptop to see it.
+              actually use.{' '}
+              {reason === 'reduced-motion'
+                ? 'It is off here because your device asks for reduced motion.'
+                : 'It took too long to load this time. Refresh the page to try again.'}
             </p>
           )}
           <p className="mt-16 text-[14px] text-white/65">
